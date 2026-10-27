@@ -21,10 +21,14 @@
   --f:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#11181C;--surface:#18222A;--sunk:#1F2B33;--line:#2E3C45;--fg:#E4EAED;--muted:#93A3AC;
   --accent:#5FB3C0;--accent-fg:#0C1A1E;--kraft:#D9A066;--kraft-soft:#3A2C1D;
   --ok:#6CC892;--ok-soft:#1C3527;--warn:#E6B04F;--warn-soft:#3A2F17;--bad:#EE7F72;--bad-soft:#3E2220;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181C;--surface:#18222A;--sunk:#1F2B33;--line:#2E3C45;--fg:#E4EAED;--muted:#93A3AC;
+  --accent:#5FB3C0;--accent-fg:#0C1A1E;--kraft:#D9A066;--kraft-soft:#3A2C1D;
+  --ok:#6CC892;--ok-soft:#1C3527;--warn:#E6B04F;--warn-soft:#3A2F17;--bad:#EE7F72;--bad-soft:#3E2220;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--f)}
@@ -49,6 +53,10 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .f textarea{min-height:120px;resize:vertical}
 .f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.two>.f{min-width:0}
+.f input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+.f input[type=date]::-webkit-date-and-time-value{text-align:left}
+.f select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{position:relative}
 .chips input{position:absolute;opacity:0;pointer-events:none}
@@ -92,6 +100,9 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .note.bad{background:var(--bad-soft)}
 .install{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:20;max-width:616px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:14px;padding:14px 44px 14px 16px;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .install b{font-weight:700}
+.install ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.install.low{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.howto{display:block;margin:14px auto 0;border:0;background:transparent;color:var(--accent);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px}
 .install .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:22px}
 .install .go{margin-top:10px;border:0;border-radius:10px;background:var(--bg);color:var(--fg);padding:10px 14px;font-weight:700}
 .share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
@@ -123,6 +134,7 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
       <p class="hint" id="sErr" style="color:var(--bad)"></p>
     </div>
     <button class="btn" id="sGo" type="button">Continuă</button>
+    <button class="howto" type="button" data-howto>Cum pun aplicația pe ecranul telefonului?</button>
   </section>
 
   <!-- new complaint -->
@@ -187,6 +199,7 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 (() => {
 "use strict";
 const URL_API = (window.RECLAMATII_URL || "").trim();
+const DEMO = URL_API === "demo";
 const MAX_PHOTOS = 3, KEEP = 60;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -225,6 +238,7 @@ function show(v){
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v || (v === "done" && b.dataset.v === "new"))));
   if (ready) $("#me").textContent = prof.name;
   if (v === "sent") renderSent();
+  $("#install").classList.toggle("low", $("#submitBar").hidden);
   renderCount();
   window.scrollTo(0, 0);
 }
@@ -245,7 +259,9 @@ function renderSent(){
       <div class="small">${esc(x.tip)} · ${fmtT(x.t)}${x.err ? " · " + esc(x.err) : ""}${x.lostPhotos ? " · pozele n-au încăput în memorie" : ""}</div></div>`;
   }).join("")}</div>`;
   if (sent.some(x => !x.nr)) html += `<button class="btn ghost" id="retry" type="button">Încearcă din nou acum</button>`;
+  html += `<button class="howto" type="button" data-howto>Cum pun aplicația pe ecranul telefonului?</button>`;
   box.innerHTML = html;
+  box.querySelector("[data-howto]").onclick = () => hint(true);
   const r = $("#retry"); if (r) r.onclick = () => { sent.forEach(x => { if (!x.nr) x.err = null; }); saveSent(); flush(true); };
 }
 function renderDone(item){
@@ -291,6 +307,12 @@ $("#file").addEventListener("change", async e => {
 
 /* ---------- network ---------- */
 async function post(body){
+  if (DEMO) { // preview only: nothing leaves the page
+    await new Promise(r => setTimeout(r, 500));
+    if (body.ping) return { ok: true };
+    const n = sent.filter(x => x.nr).length + 1, t = new Date(Date.now() + 15 * 864e5);
+    return { ok: true, nr: "REC-" + new Date().getFullYear() + "-" + String(n).padStart(4, "0"), termen: t.toLocaleDateString("ro-RO") };
+  }
   const r = await fetch(URL_API, { method: "POST", body: JSON.stringify(body) }); // text/plain: no CORS preflight
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
@@ -355,24 +377,56 @@ $("#me").onclick = () => {
 };
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
 
-/* ---------- install hint ---------- */
+/* ---------- install hint: steps for this exact phone + browser ---------- */
+const UA = navigator.userAgent;
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const force = (location.search.match(/[?&]device=(ios|android)/) || [])[1];
+const isIOS = force === "ios" || (!force && (/iphone|ipad|ipod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)));
+const isAndroid = force === "android" || (!force && /android/i.test(UA));
+const inApp = /FBAN|FBAV|Instagram|WhatsApp|Messenger|Line\/|; wv\)/i.test(UA);
+const iosOther = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA);
+const samsung = /SamsungBrowser/i.test(UA);
+const I_SHARE = `<svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+const ADD_IOS = "<b>Adaugă pe ecranul principal</b> (Add to Home Screen)";
 let deferred = null;
-function hint(html){
-  if (standalone || LS.get("rc_nohint", false)) return;
-  const el = $("#install"); el.innerHTML = html + `<button class="x" type="button" aria-label="Închide">×</button>`; el.hidden = false;
-  el.querySelector(".x").onclick = () => { el.hidden = true; LS.set("rc_nohint", true); };
-  const go = el.querySelector(".go"); if (go) go.onclick = async () => { el.hidden = true; if (deferred) { deferred.prompt(); deferred = null; } };
+
+function guide(){
+  if (isIOS) {
+    if (inApp) return { t: "Deschide linkul în Safari", s: ["Apasă meniul din colț (⋯ sau busola)", "Alege <b>Deschide în Safari</b> (Open in Safari)", "Acolo îți arăt cum o pui pe ecran"] };
+    if (iosOther) return { t: "Pune aplicația pe ecranul iPhone-ului", s: [`Apasă ${I_SHARE} <b>Share</b>, lângă adresă`, `Alege ${ADD_IOS}`, "Apasă <b>Adaugă</b> (Add)"] };
+    return { t: "Pune aplicația pe ecranul iPhone-ului", s: [`Apasă ${I_SHARE} <b>Share</b> jos, sau <b>⋯</b> și apoi ${I_SHARE} <b>Share</b>`, `Derulează și alege ${ADD_IOS}`, "Apasă <b>Adaugă</b> (Add), sus în dreapta"] };
+  }
+  if (isAndroid) {
+    if (inApp) return { t: "Deschide linkul în Chrome", s: ["Apasă <b>⋮</b> sus în dreapta", "Alege <b>Deschide în Chrome</b> (Open in Chrome)", "Acolo îți arăt cum o pui pe ecran"] };
+    if (samsung) return { t: "Pune aplicația pe ecranul telefonului", s: ["Apasă <b>≡</b> jos în dreapta", "Alege <b>Adaugă pagina la</b> → <b>Ecran de pornire</b>", "Confirmă cu <b>Adaugă</b>"] };
+    return { t: "Pune aplicația pe ecranul telefonului", install: !!deferred,
+      s: ["Apasă <b>⋮</b> sus în dreapta", "Alege <b>Instalează aplicația</b> sau <b>Adaugă pe ecranul de pornire</b>", "Confirmă cu <b>Instalează</b>"] };
+  }
+  return null;
 }
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; hint(`<b>Pune aplicația pe ecranul telefonului</b><br><button class="go" type="button">Instalează</button>`); });
-if (isIOS && !standalone) {
-  const sh = `<svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
-  setTimeout(() => hint(`<b>Pune aplicația pe ecranul telefonului:</b> în Safari apasă ${sh} <b>Share</b>, apoi <b>Add to Home Screen</b>.`), 1200);
+function hint(manual){
+  if (DEMO && !force) return;
+  if (!manual && (standalone || Date.now() - LS.get("rc_hint_off", 0) < 7 * 864e5)) return;
+  const g = guide(), el = $("#install");
+  if (!g) { if (manual) toast(standalone ? "Aplicația e deja pe ecran." : "Pe calculator: iconița de instalare din bara de adresă."); return; }
+  if (standalone && manual) { toast("Aplicația e deja pe ecran."); return; }
+  el.innerHTML = `<b>${g.t}</b><ol>${g.s.map(x => `<li>${x}</li>`).join("")}</ol>` +
+    (g.install ? `<button class="go" type="button">Instalează acum</button>` : "") +
+    `<button class="x" type="button" aria-label="Închide">×</button>`;
+  el.classList.toggle("low", $("#submitBar").hidden);
+  el.hidden = false;
+  el.querySelector(".x").onclick = () => { el.hidden = true; LS.set("rc_hint_off", Date.now()); };
+  const go = el.querySelector(".go");
+  if (go) go.onclick = async () => { el.hidden = true; if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; if (r && r.outcome === "accepted") toast("Aplicația e pe ecran."); } };
 }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; if (!$("#install").hidden || !standalone) hint(); });
+window.addEventListener("appinstalled", () => { $("#install").hidden = true; });
+document.querySelectorAll("[data-howto]").forEach(b => b.onclick = () => hint(true));
+setTimeout(() => hint(), 1200);
 
 /* ---------- boot ---------- */
 $("#cfgNote").hidden = !!URL_API;
+if (DEMO) { const n = document.createElement("div"); n.className = "note warn"; n.textContent = "Previzualizare: orice cod merge și nimic nu ajunge în tabel."; $("main").prepend(n); }
 $("#dataPrimire").value = today();
 renderPhotos();
 show("new");
