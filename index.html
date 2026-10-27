@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reclamații Campack</title>
+<meta name="theme-color" content="#1F5F6B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reclamații">
+<script src="config.js"></script>
+<style>
+:root{
+  --bg:#F3F5F6;--surface:#fff;--sunk:#E9EDEF;--line:#D5DCE0;--fg:#18242B;--muted:#5B6A73;
+  --accent:#1F5F6B;--accent-fg:#fff;--kraft:#A86B2D;--kraft-soft:#F3E6D6;
+  --ok:#2E7D4F;--ok-soft:#DFF1E6;--warn:#A86A00;--warn-soft:#FBEFD5;--bad:#B23A2E;--bad-soft:#F8E0DC;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#11181C;--surface:#18222A;--sunk:#1F2B33;--line:#2E3C45;--fg:#E4EAED;--muted:#93A3AC;
+  --accent:#5FB3C0;--accent-fg:#0C1A1E;--kraft:#D9A066;--kraft-soft:#3A2C1D;
+  --ok:#6CC892;--ok-soft:#1C3527;--warn:#E6B04F;--warn-soft:#3A2F17;--bad:#EE7F72;--bad-soft:#3E2220;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--f)}
+button,input,select,textarea{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:10;background:var(--accent);color:var(--accent-fg);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.bar .r{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.bar h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.me{border:1px solid rgba(255,255,255,.45);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font-size:13px;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin-top:8px}
+.tabs button{flex:1;border:0;background:transparent;color:inherit;opacity:.75;padding:10px 4px 11px;font-weight:600;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{opacity:1;border-bottom-color:var(--kraft-soft)}
+.count{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--kraft-soft);color:#5a3a12;font-size:12px;padding:0 6px;margin-left:4px}
+main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:700;letter-spacing:.02em}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.f:last-child{margin-bottom:0}
+.f label{font-size:13px;font-weight:600;color:var(--muted)}
+.req{color:var(--bad)}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px;font-size:16px;min-height:48px}
+.f textarea{min-height:120px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;font-weight:500;color:var(--fg)}
+.chips input:checked+span{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
+.chips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.chips.prio input[value=ridicata]:checked+span{background:var(--bad);border-color:var(--bad);color:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--sunk)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1}
+.addph{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:13px;font-weight:600}
+.addph b{font-size:26px;font-weight:400;color:var(--accent)}
+.submit{position:fixed;left:0;right:0;bottom:0;z-index:9;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.submit .in{max-width:640px;margin:0 auto}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-size:17px;font-weight:700}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--surface);color:var(--accent);border:1.5px solid var(--line);font-weight:600}
+.btn+.btn{margin-top:10px}
+.item{display:flex;flex-direction:column;gap:3px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .r1{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.nr{font:600 14px var(--mono)}
+.client{font-weight:600}
+.small{font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-wait{background:var(--warn-soft);color:var(--warn)}
+.p-bad{background:var(--bad-soft);color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.done{text-align:center;padding:28px 16px}
+.done .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:36px}
+.done .tick.wait{background:var(--warn)}
+.done h2{margin:0 0 6px;font-size:22px}
+.done .big{font:700 28px var(--mono);color:var(--accent);margin:6px 0 10px}
+.done p{color:var(--muted);margin:0 0 20px}
+.note{border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.note.warn{background:var(--warn-soft)}
+.note.bad{background:var(--bad-soft)}
+.install{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:20;max-width:616px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:14px;padding:14px 44px 14px 16px;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.install b{font-weight:700}
+.install .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:22px}
+.install .go{margin-top:10px;border:0;border-radius:10px;background:var(--bg);color:var(--fg);padding:10px 14px;font-weight:700}
+.share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+@media (max-width:360px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="r">
+    <div><div class="eyebrow">Campack</div><h1>Reclamații</h1></div>
+    <button class="me" id="me" hidden></button>
+  </div>
+  <nav class="tabs" id="tabs" hidden>
+    <button type="button" data-v="new" aria-pressed="true">Reclamație nouă</button>
+    <button type="button" data-v="sent" aria-pressed="false">Trimise<span class="count" id="cnt" hidden></span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- first run -->
+  <section id="vSetup" hidden>
+    <div id="cfgNote" class="note bad" hidden>Aplicația nu e încă legată la tabelul Google. Cine a instalat-o trebuie să completeze adresa în <b>config.js</b>.</div>
+    <div class="card">
+      <h2>Bun venit</h2>
+      <p class="hint" style="margin-bottom:14px">O singură dată pe telefonul ăsta: numele tău și codul echipei, primit de la responsabilul cu reclamațiile.</p>
+      <div class="f"><label for="sName">Numele tău <span class="req">*</span></label><input id="sName" autocomplete="name" placeholder="ex. Andrei Popescu"></div>
+      <div class="f"><label for="sCode">Codul echipei <span class="req">*</span></label><input id="sCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <p class="hint" id="sErr" style="color:var(--bad)"></p>
+    </div>
+    <button class="btn" id="sGo" type="button">Continuă</button>
+  </section>
+
+  <!-- new complaint -->
+  <form id="vNew" hidden novalidate>
+    <div class="card">
+      <h2>Client</h2>
+      <div class="f"><label for="client">Firmă client <span class="req">*</span></label><input id="client" name="client" placeholder="denumirea firmei sau numele clientului"></div>
+      <div class="f"><label for="contact">Persoană de contact</label><input id="contact" name="contact"></div>
+      <div class="two">
+        <div class="f"><label for="telefon">Telefon</label><input id="telefon" name="telefon" type="tel" inputmode="tel"></div>
+        <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocapitalize="off"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Reclamația</h2>
+      <div class="f"><label>Tip <span class="req">*</span></label>
+        <div class="chips" id="tip">
+          <label><input type="radio" name="tip" value="Calitate produs" checked><span>Calitate produs</span></label>
+          <label><input type="radio" name="tip" value="Livrare"><span>Livrare</span></label>
+          <label><input type="radio" name="tip" value="Facturare"><span>Facturare</span></label>
+          <label><input type="radio" name="tip" value="Servicii / comunicare"><span>Servicii / comunicare</span></label>
+        </div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="dataPrimire">Primită pe</label><input id="dataPrimire" name="dataPrimire" type="date"></div>
+        <div class="f"><label for="canal">Primită prin</label>
+          <select id="canal" name="canal"><option>Telefon</option><option>Email</option><option>Agent vânzări</option><option>Vizită client</option><option>Adresă scrisă</option><option>La livrare (șofer)</option></select></div>
+      </div>
+      <div class="f"><label>Prioritate</label>
+        <div class="chips prio">
+          <label><input type="radio" name="prioritate" value="normala" checked><span>Normală</span></label>
+          <label><input type="radio" name="prioritate" value="ridicata"><span>Ridicată</span></label>
+          <label><input type="radio" name="prioritate" value="scazuta"><span>Scăzută</span></label>
+        </div>
+      </div>
+      <div class="f"><label for="comanda">Nr. comandă / factură / aviz</label><input id="comanda" name="comanda"></div>
+      <div class="two">
+        <div class="f"><label for="produs">Produs / cod articol</label><input id="produs" name="produs"></div>
+        <div class="f"><label for="cantitate">Cantitate afectată</label><input id="cantitate" name="cantitate" placeholder="ex. 2.000 buc"></div>
+      </div>
+      <div class="f"><label for="solicitare">Ce cere clientul</label>
+        <select id="solicitare" name="solicitare"><option>Înlocuire produs</option><option>Retur și restituire bani</option><option>Reducere de preț</option><option>Refacturare / storno</option><option>Relivrare / completare</option><option>Doar explicații</option><option>Altele</option></select></div>
+      <div class="f"><label for="descriere">Ce s-a întâmplat <span class="req">*</span></label><textarea id="descriere" name="descriere" placeholder="Ce reclamă clientul, cum a constatat, lot, dovezi (poze, PV)…"></textarea></div>
+    </div>
+
+    <div class="card">
+      <h2>Poze <span class="small" style="font-weight:400">(opțional, până la 3)</span></h2>
+      <div class="photos" id="photos"></div>
+      <input id="file" type="file" accept="image/*" multiple hidden>
+    </div>
+  </form>
+
+  <section id="vSent" hidden></section>
+  <section id="vDone" hidden></section>
+</main>
+
+<div class="submit" id="submitBar" hidden><div class="in"><button class="btn" id="send" type="button">Trimite reclamația</button></div></div>
+<div class="install" id="install" hidden></div>
+
+<script>
+(() => {
+"use strict";
+const URL_API = (window.RECLAMATII_URL || "").trim();
+const MAX_PHOTOS = 3, KEEP = 60;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+};
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtT = ms => new Date(ms).toLocaleString("ro-RO",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+
+let prof = LS.get("rc_prof", null);          // {name, code}
+let sent = LS.get("rc_sent", []);            // [{id,t,client,tip,nr,err,payload}]
+let photos = [];                             // [{b64, url}]
+let view = "new", flushing = false;
+
+function toast(msg){ const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+function saveSent(){
+  if (sent.length > KEEP) sent = sent.filter((x, i) => !x.nr || i < KEEP);
+  if (!LS.set("rc_sent", sent)) { // storage full: drop photos from the oldest waiting items
+    sent.forEach(x => { if (x.payload && x.payload.poze && x.payload.poze.length) { x.payload.poze = []; x.lostPhotos = true; } });
+    LS.set("rc_sent", sent);
+  }
+}
+
+/* ---------- views ---------- */
+function show(v){
+  view = v;
+  const ready = !!prof;
+  $("#vSetup").hidden = ready;
+  $("#tabs").hidden = !ready; $("#me").hidden = !ready;
+  $("#vNew").hidden = !(ready && v === "new");
+  $("#submitBar").hidden = !(ready && v === "new");
+  $("#vSent").hidden = !(ready && v === "sent");
+  $("#vDone").hidden = !(ready && v === "done");
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v || (v === "done" && b.dataset.v === "new"))));
+  if (ready) $("#me").textContent = prof.name;
+  if (v === "sent") renderSent();
+  renderCount();
+  window.scrollTo(0, 0);
+}
+function renderCount(){
+  const wait = sent.filter(x => !x.nr).length, c = $("#cnt");
+  c.hidden = !wait; c.textContent = wait;
+}
+function renderSent(){
+  const box = $("#vSent");
+  const pend = sent.filter(x => !x.nr && !x.err).length;
+  let html = "";
+  if (pend) html += `<div class="note warn">${pend === 1 ? "O reclamație așteaptă" : pend + " reclamații așteaptă"} semnal ca să plece. Se trimit singure când revine internetul.</div>`;
+  if (!sent.length) html += `<div class="card empty">Nicio reclamație trimisă de pe telefonul ăsta.</div>`;
+  else html += `<div class="card">${sent.map(x => {
+    const st = x.nr ? `<span class="pill p-ok">Înregistrată</span>` : x.err ? `<span class="pill p-bad">Netrimisă</span>` : `<span class="pill p-wait">În așteptare</span>`;
+    return `<div class="item"><div class="r1"><span class="nr">${esc(x.nr || "fără număr încă")}</span>${st}</div>
+      <div class="client">${esc(x.client)}</div>
+      <div class="small">${esc(x.tip)} · ${fmtT(x.t)}${x.err ? " · " + esc(x.err) : ""}${x.lostPhotos ? " · pozele n-au încăput în memorie" : ""}</div></div>`;
+  }).join("")}</div>`;
+  if (sent.some(x => !x.nr)) html += `<button class="btn ghost" id="retry" type="button">Încearcă din nou acum</button>`;
+  box.innerHTML = html;
+  const r = $("#retry"); if (r) r.onclick = () => { sent.forEach(x => { if (!x.nr) x.err = null; }); saveSent(); flush(true); };
+}
+function renderDone(item){
+  const ok = !!item.nr;
+  $("#vDone").innerHTML = `<div class="card done">
+    <div class="tick ${ok ? "" : "wait"}">${ok ? "✓" : "…"}</div>
+    <h2>${ok ? "Reclamație înregistrată" : "Salvată pe telefon"}</h2>
+    ${ok ? `<div class="big">${esc(item.nr)}</div><p>Termen de răspuns: ${esc(item.termen || "15 zile")}. Dă clientului numărul ăsta.</p>`
+         : `<p>Nu e semnal acum. Reclamația pleacă singură când revine internetul; o vezi în „Trimise”.</p>`}
+    <button class="btn" id="again" type="button">Reclamație nouă</button>
+    <button class="btn ghost" id="toSent" type="button">Vezi trimise</button></div>`;
+  $("#again").onclick = () => show("new");
+  $("#toSent").onclick = () => show("sent");
+  show("done");
+}
+
+/* ---------- photos ---------- */
+function renderPhotos(){
+  const box = $("#photos");
+  box.innerHTML = photos.map((p, i) => `<div class="ph"><img src="${p.url}" alt="Poza ${i+1}"><button type="button" data-i="${i}" aria-label="Șterge poza">×</button></div>`).join("") +
+    (photos.length < MAX_PHOTOS ? `<button type="button" class="addph" id="addph"><b>+</b>Adaugă poză</button>` : "");
+  box.querySelectorAll(".ph button").forEach(b => b.onclick = () => { photos.splice(+b.dataset.i, 1); renderPhotos(); });
+  const a = $("#addph"); if (a) a.onclick = () => $("#file").click();
+}
+function shrink(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1280, s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      const url = c.toDataURL("image/jpeg", 0.7); res({ url, b64: url.split(",")[1] });
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); };
+    img.src = u;
+  });
+}
+$("#file").addEventListener("change", async e => {
+  const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length);
+  for (const f of files) { try { photos.push(await shrink(f)); } catch(_) { toast("Poza nu s-a putut citi."); } }
+  e.target.value = ""; renderPhotos();
+});
+
+/* ---------- network ---------- */
+async function post(body){
+  const r = await fetch(URL_API, { method: "POST", body: JSON.stringify(body) }); // text/plain: no CORS preflight
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+async function sendOne(x){
+  try {
+    const res = await post(Object.assign({}, x.payload, { id: x.id, code: prof.code, user: prof.name }));
+    if (res && res.ok) { x.nr = res.nr; x.termen = res.termen; x.err = null; delete x.payload; }
+    else if (res && res.error === "cod") x.err = "codul echipei nu mai e valabil";
+    else x.err = (res && res.error) || "eroare la tabel";
+  } catch(e) { /* no signal: stays waiting */ }
+  saveSent(); renderCount();
+}
+async function flush(loud){
+  if (flushing || !prof || !URL_API) return;
+  flushing = true;
+  for (const x of sent.filter(y => !y.nr && !y.err)) await sendOne(x);
+  flushing = false;
+  if (view === "sent") renderSent();
+  if (loud) { const w = sent.filter(y => !y.nr).length; toast(w ? "Încă fără semnal sau eroare" : "Toate au plecat"); }
+}
+
+/* ---------- submit ---------- */
+function formData(){
+  const f = $("#vNew"), g = n => (f.elements[n] ? f.elements[n].value : "").trim();
+  return { client: g("client"), contact: g("contact"), telefon: g("telefon"), email: g("email"),
+    tip: g("tip"), dataPrimire: g("dataPrimire") || today(), canal: g("canal"), prioritate: g("prioritate"),
+    comanda: g("comanda"), produs: g("produs"), cantitate: g("cantitate"), solicitare: g("solicitare"), descriere: g("descriere"),
+    poze: photos.map(p => p.b64) };
+}
+function resetForm(){ $("#vNew").reset(); $("#dataPrimire").value = today(); photos = []; renderPhotos(); }
+$("#send").onclick = async () => {
+  const d = formData();
+  if (!d.client) { toast("Completează clientul."); $("#client").focus(); return; }
+  if (!d.descriere) { toast("Scrie ce s-a întâmplat."); $("#descriere").focus(); return; }
+  if (!URL_API) { toast("Aplicația nu e legată la tabel (config.js)."); return; }
+  const btn = $("#send"); btn.disabled = true; btn.textContent = "Se trimite…";
+  const item = { id: uid(), t: Date.now(), client: d.client, tip: d.tip, nr: null, err: null, payload: d };
+  sent.unshift(item); saveSent();
+  await sendOne(item);
+  btn.disabled = false; btn.textContent = "Trimite reclamația";
+  if (item.err) { toast("Nu s-a înregistrat: " + item.err); show("sent"); return; }
+  resetForm(); renderDone(item);
+};
+
+/* ---------- setup ---------- */
+$("#sGo").onclick = async () => {
+  const name = $("#sName").value.trim(), code = $("#sCode").value.trim(), err = $("#sErr");
+  err.textContent = "";
+  if (!name || !code) { err.textContent = "Completează numele și codul."; return; }
+  if (!URL_API) { err.textContent = "Aplicația nu e legată la tabel încă."; return; }
+  const b = $("#sGo"); b.disabled = true; b.textContent = "Se verifică…";
+  try {
+    const r = await post({ ping: true, code });
+    if (r && r.ok) { prof = { name, code }; LS.set("rc_prof", prof); show("new"); flush(); }
+    else err.textContent = "Cod greșit. Verifică-l cu responsabilul.";
+  } catch(e) { err.textContent = "Fără internet acum. Încearcă din nou când ai semnal."; }
+  b.disabled = false; b.textContent = "Continuă";
+};
+$("#me").onclick = () => {
+  if (confirm("Schimbi numele sau codul echipei pe telefonul ăsta?")) { prof = null; LS.set("rc_prof", null); $("#sName").value = ""; $("#sCode").value = ""; show("new"); }
+};
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ---------- install hint ---------- */
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let deferred = null;
+function hint(html){
+  if (standalone || LS.get("rc_nohint", false)) return;
+  const el = $("#install"); el.innerHTML = html + `<button class="x" type="button" aria-label="Închide">×</button>`; el.hidden = false;
+  el.querySelector(".x").onclick = () => { el.hidden = true; LS.set("rc_nohint", true); };
+  const go = el.querySelector(".go"); if (go) go.onclick = async () => { el.hidden = true; if (deferred) { deferred.prompt(); deferred = null; } };
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; hint(`<b>Pune aplicația pe ecranul telefonului</b><br><button class="go" type="button">Instalează</button>`); });
+if (isIOS && !standalone) {
+  const sh = `<svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+  setTimeout(() => hint(`<b>Pune aplicația pe ecranul telefonului:</b> în Safari apasă ${sh} <b>Share</b>, apoi <b>Add to Home Screen</b>.`), 1200);
+}
+
+/* ---------- boot ---------- */
+$("#cfgNote").hidden = !!URL_API;
+$("#dataPrimire").value = today();
+renderPhotos();
+show("new");
+flush();
+window.addEventListener("online", () => flush());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
+setInterval(flush, 60000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
