@@ -78,9 +78,7 @@ main{max-width:900px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-rig
 
 /* lista */
 .list{display:flex;flex-direction:column;gap:8px}
-.row{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;border-left:4px solid var(--line)}
-.row.late{border-left-color:var(--bad)}
-.row.hi{border-left-color:var(--kraft)}
+.row{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px}
 .row.closed{opacity:.7}
 .row .r1{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .nr{font:600 13.5px var(--mono)}
@@ -88,6 +86,7 @@ main{max-width:900px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-rig
 .desc{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .r3{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted)}
 .r3 .late{color:var(--bad);font-weight:600}
+.r3 .hi{color:var(--kraft);font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .s-inregistrata{background:var(--info-soft);color:var(--accent)}
@@ -309,7 +308,7 @@ function renderList(){
     <div class="r1"><span class="nr">${esc(r.nr)}</span><span class="pill ${S_CLS[r.stare] || "s-inregistrata"}">${esc(r.stare || "Înregistrată")}</span></div>
     <div class="client">${esc(r.client)}</div>
     ${r.descriere ? `<div class="desc">${esc(r.descriere)}</div>` : ""}
-    <div class="r3"><span class="tag">${esc(r.tip || "fără tip")}</span><span>${termenTxt(r)}</span><span>${r.responsabil ? esc(r.responsabil) : "nealocată"}</span>${!isClosed(r) && r.prioritate === "Ridicată" ? "<span>prioritate ridicată</span>" : ""}</div>
+    <div class="r3"><span class="tag">${esc(r.tip || "fără tip")}</span><span>${termenTxt(r)}</span><span>${r.responsabil ? esc(r.responsabil) : "nealocată"}</span>${!isClosed(r) && r.prioritate === "Ridicată" ? '<span class="hi">prioritate ridicată</span>' : ""}</div>
   </button>`).join("");
   box.querySelectorAll(".row").forEach(b => b.onclick = () => openSheet(b.dataset.id));
 }
