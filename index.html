@@ -88,6 +88,8 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-rig
 .p-ok{background:var(--ok-soft);color:var(--ok)}
 .p-wait{background:var(--warn-soft);color:var(--warn)}
 .p-bad{background:var(--bad-soft);color:var(--bad)}
+.p-info{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.p-gray{background:var(--sunk);color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:28px 8px}
 .done{text-align:center;padding:28px 16px}
 .done .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:36px}
@@ -237,7 +239,7 @@ function show(v){
   $("#vDone").hidden = !(ready && v === "done");
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v || (v === "done" && b.dataset.v === "new"))));
   if (ready) $("#me").textContent = prof.name;
-  if (v === "sent") renderSent();
+  if (v === "sent") { renderSent(); refreshStatus(); }
   $("#install").classList.toggle("low", $("#submitBar").hidden);
   renderCount();
   window.scrollTo(0, 0);
@@ -253,16 +255,39 @@ function renderSent(){
   if (pend) html += `<div class="note warn">${pend === 1 ? "O reclamație așteaptă" : pend + " reclamații așteaptă"} semnal ca să plece. Se trimit singure când revine internetul.</div>`;
   if (!sent.length) html += `<div class="card empty">Nicio reclamație trimisă de pe telefonul ăsta.</div>`;
   else html += `<div class="card">${sent.map(x => {
-    const st = x.nr ? `<span class="pill p-ok">Înregistrată</span>` : x.err ? `<span class="pill p-bad">Netrimisă</span>` : `<span class="pill p-wait">În așteptare</span>`;
+    const st = x.nr ? stPill(x) : x.err ? `<span class="pill p-bad">Netrimisă</span>` : `<span class="pill p-wait">În așteptare</span>`;
     return `<div class="item"><div class="r1"><span class="nr">${esc(x.nr || "fără număr încă")}</span>${st}</div>
       <div class="client">${esc(x.client)}</div>
-      <div class="small">${esc(x.tip)} · ${fmtT(x.t)}${x.err ? " · " + esc(x.err) : ""}${x.lostPhotos ? " · pozele n-au încăput în memorie" : ""}</div></div>`;
+      <div class="small">${esc(x.tip)} · trimisă ${fmtT(x.t)}${x.err ? " · " + esc(x.err) : ""}${x.lostPhotos ? " · pozele n-au încăput în memorie" : ""}</div>${stLine(x)}</div>`;
   }).join("")}</div>`;
+  if (statusAt) html += `<p class="small" style="text-align:center;margin:10px 0 0">Starea din registru, actualizată la ${fmtT(statusAt)}</p>`;
   if (sent.some(x => !x.nr)) html += `<button class="btn ghost" id="retry" type="button">Încearcă din nou acum</button>`;
   html += `<button class="howto" type="button" data-howto>Cum pun aplicația pe ecranul telefonului?</button>`;
   box.innerHTML = html;
   box.querySelector("[data-howto]").onclick = () => hint(true);
   const r = $("#retry"); if (r) r.onclick = () => { sent.forEach(x => { if (!x.nr) x.err = null; }); saveSent(); flush(true); };
+}
+/* starea din registru (Google Sheet) pentru reclamațiile trimise de pe telefonul ăsta */
+const ST_CLS = { "Înregistrată": "p-info", "În analiză": "p-wait", "Soluție propusă": "p-wait", "Rezolvată": "p-ok", "Respinsă": "p-gray" };
+let statusAt = LS.get("rc_status_at", 0);
+const fmtZi = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString("ro-RO", { day: "2-digit", month: "2-digit" }) : "";
+function stPill(x){ const s = x.stare || "Înregistrată"; return `<span class="pill ${ST_CLS[s] || "p-info"}">${esc(s)}</span>`; }
+function stLine(x){
+  if (!x.nr) return "";
+  if (x.inchisa) return `<div class="small">${x.stare === "Respinsă" ? "Respinsă" : "Rezolvată"} pe ${fmtZi(x.inchisa)}</div>`;
+  if (x.termenFoaie) { const late = x.termenFoaie < new Date().toISOString().slice(0, 10); return `<div class="small"${late ? ' style="color:var(--bad)"' : ""}>Termen de răspuns ${fmtZi(x.termenFoaie)}${late ? ", depășit" : ""}</div>`; }
+  return "";
+}
+async function refreshStatus(){
+  const ids = sent.filter(x => x.nr).map(x => x.id);
+  if (!prof || !URL_API || !ids.length || navigator.onLine === false) return;
+  try {
+    const r = await post({ action: "stare", ids, code: prof.code });
+    if (!r || !r.ok || !r.stari) return;
+    sent.forEach(x => { const s = r.stari[x.id]; if (s) { x.stare = s.stare; x.termenFoaie = s.termen; x.inchisa = s.inchisa; } });
+    statusAt = Date.now(); LS.set("rc_status_at", statusAt); saveSent();
+    if (view === "sent") renderSent();
+  } catch(e) { /* fără semnal: rămâne ultima stare știută */ }
 }
 function renderDone(item){
   const ok = !!item.nr;
@@ -431,7 +456,8 @@ $("#dataPrimire").value = today();
 renderPhotos();
 show("new");
 flush();
-window.addEventListener("online", () => flush());
+refreshStatus();
+window.addEventListener("online", () => { flush(); refreshStatus(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
 setInterval(flush, 60000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
