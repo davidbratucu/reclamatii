@@ -137,6 +137,77 @@ dl.kv a{color:var(--accent)}
 .install .go{margin-top:10px;border:0;border-radius:10px;background:var(--bg);color:var(--fg);padding:10px 14px;font-weight:700}
 .share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
 @media (prefers-reduced-motion:reduce){.spin svg{animation:none}}
+
+/* ---- v4 (dec. 2026) ---- */
+main{max-width:1240px}
+main>section{max-width:900px;margin-inline:auto}
+#vList{max-width:none}
+.install{position:relative;left:auto;right:auto;bottom:auto;margin:0 auto 12px;box-shadow:none;max-width:900px}
+.req{color:var(--bad)}
+.late{color:var(--bad);font-weight:600}
+.vtabs{max-width:900px;margin:8px auto -10px;display:flex;gap:2px}
+.vtabs button{flex:1;border:0;background:transparent;color:inherit;opacity:.7;padding:9px 4px 10px;font-weight:600;font-size:14.5px;border-bottom:3px solid transparent}
+.vtabs button[aria-pressed=true]{opacity:1;border-bottom-color:var(--bar-fg)}
+.count{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:999px;background:var(--kraft);color:#fff;font-size:11.5px;padding:0 5px;margin-left:5px}
+.sum{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.sum::-webkit-scrollbar{display:none}
+.schip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:14px;color:var(--muted);white-space:nowrap}
+.schip b{color:var(--fg);font-variant-numeric:tabular-nums}
+.schip.bad b{color:var(--bad)}
+.schip[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--fg)}
+.searchrow{display:flex;gap:8px;margin-bottom:8px}
+.searchrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:15px;min-height:44px}
+.fbtn{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0 14px;min-height:44px;font-weight:600;font-size:14.5px;color:var(--accent)}
+.filters{grid-template-columns:repeat(3,1fr)}
+@media (max-width:560px){.filters{grid-template-columns:1fr 1fr}}
+.sech{margin:14px 2px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sech:first-child{margin-top:4px}
+.sech span{font-weight:500}
+.sech.bad{color:var(--bad)}
+.prod{font-size:14px;font-weight:500}
+.flag{display:inline-block;font-size:12px;font-weight:600;color:var(--kraft);background:var(--kraft-soft);border-radius:6px;padding:1px 7px}
+.tbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--sunk);white-space:nowrap}
+.tbl td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.tbl .trow{cursor:pointer}
+.tbl .trow:hover td{background:var(--sunk)}
+.tbl .trow.closed td{opacity:.7}
+.tbl .sec td{background:var(--bg);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:7px 10px}
+.tbl .sec.bad td{color:var(--bad)}
+.tbl .tdesc{max-width:340px;color:var(--muted)}
+.tbl .hi{color:var(--kraft);font-weight:600;font-size:12.5px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.steps button{min-height:42px;padding:0 14px;border-radius:10px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-weight:600;font-size:14.5px}
+.steps button.more{border-color:var(--line);color:var(--muted);margin-left:auto}
+.steps button:disabled{opacity:.5}
+.pcard{cursor:default}
+.pcard .step{color:var(--ok)}
+.log{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--muted)}
+.log div{padding-left:10px;border-left:2px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.lnk{border:0;background:transparent;color:var(--accent);font-weight:600;font-size:13px;padding:2px 4px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.sub{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fold>summary{cursor:pointer;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"+";font-size:22px;font-weight:400;color:var(--accent);line-height:1}
+.fold[open]>summary::after{content:"−"}
+.fold[open]>summary{margin-bottom:12px}
+.fold>summary .small{margin:0 auto 0 8px;font-weight:400;text-transform:none;letter-spacing:0}
+.f select{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.rezhead{display:flex;gap:8px;margin-bottom:12px}
+.rezhead select{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:15px;min-height:44px}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.k{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.k b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.k span{font-size:12.5px;color:var(--muted)}
+@media (max-width:560px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rezgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.ct{margin:0 0 8px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.mini{width:100%;border-collapse:collapse;font-size:14px}
+.mini td{padding:4px 0}
+.mini .n{text-align:right;font-variant-numeric:tabular-nums;padding:0 10px;font-weight:600;width:1%}
+.mini .bar{width:35%}
+.mini .bar i{display:block;height:8px;border-radius:4px;background:var(--accent);min-width:2px}
 </style>
 </head>
 <body>
@@ -148,15 +219,22 @@ dl.kv a{color:var(--accent)}
       <button class="chipbtn" id="me" type="button" hidden></button>
     </div>
   </div>
+  <nav class="vtabs" id="vtabs" hidden>
+    <button type="button" data-view="lista" aria-pressed="true">Reclamații</button>
+    <button type="button" data-view="pregatit" aria-pressed="false">De pregătit<span class="count" id="cntPreg" hidden></span></button>
+    <button type="button" data-view="rezumat" aria-pressed="false">Rezumat</button>
+  </nav>
 </header>
 
 <main>
+  <div class="install" id="install" hidden></div>
   <section id="vSetup" hidden>
     <div id="cfgNote" class="note bad" hidden>Registrul nu e legat la tabelul Google (lipsește adresa din config.js).</div>
     <div class="card">
       <h2 style="margin:0 0 6px;font-size:18px">Registrul reclamațiilor</h2>
-      <p class="small" style="margin:0 0 14px">Pentru cei care rezolvă reclamațiile. Vezi toate reclamațiile din tabel și le poți schimba starea, responsabilul, termenul și notele.</p>
+      <p class="small" style="margin:0 0 14px">Pentru cei care rezolvă reclamațiile. Vezi toate reclamațiile din tabel și le poți schimba starea, departamentul, responsabilul, termenul și notele.</p>
       <div class="f"><label for="sName">Numele tău</label><input id="sName" autocomplete="name" placeholder="ex. Camelia"></div>
+      <div class="f"><label for="sDept">Departamentul tău <span class="small">(opțional; „Ale mele” le arată și pe ale departamentului)</span></label><select id="sDept"></select></div>
       <div class="f"><label for="sCode">Codul registrului</label><input id="sCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <p class="err" id="sErr"></p>
     </div>
@@ -166,20 +244,29 @@ dl.kv a{color:var(--accent)}
 
   <section id="vList" hidden>
     <div id="netNote" class="note warn" hidden></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="filters">
-      <input class="q" id="q" type="search" placeholder="Caută client, nr., produs, comandă…" aria-label="Caută">
+    <div id="outAsk"></div>
+    <div class="sum" id="sum"></div>
+    <div class="searchrow">
+      <input id="q" type="search" placeholder="Caută client, nr., produs, lot, telefon, notă…" aria-label="Caută">
+      <button type="button" class="fbtn" id="fToggle" aria-expanded="false">Filtre</button>
+    </div>
+    <div class="filters" id="filters" hidden>
       <select id="fStare" aria-label="Stare"></select>
       <select id="fTip" aria-label="Tip"></select>
-      <select id="fResp" class="full" aria-label="Responsabil"></select>
+      <select id="fDept" aria-label="Departament"></select>
+      <select id="fResp" aria-label="Responsabil"></select>
+      <select id="fSursa" aria-label="Sursă"></select>
+      <select id="fSort" aria-label="Ordine"></select>
     </div>
     <div class="meta"><span class="small" id="count"></span><span class="small" id="updated"></span></div>
-    <div class="list" id="list"></div>
+    <div id="list"></div>
   </section>
+
+  <section id="vPreg" hidden></section>
+  <section id="vRez" hidden></section>
 </main>
 
 <div id="sheetRoot"></div>
-<div class="install" id="install" hidden></div>
 
 <script>
 (() => {
@@ -187,9 +274,14 @@ dl.kv a{color:var(--accent)}
 const URL_API = (window.RECLAMATII_URL || "").trim();
 const STARI = ["Înregistrată", "În analiză", "Soluție propusă", "Rezolvată", "Respinsă"];
 const INCHISE = ["Rezolvată", "Respinsă"];
-const TIPURI = ["Calitate produs", "Livrare", "Facturare", "Servicii / comunicare"];
+const TIPURI = ["Calitate produs", "Livrare", "Produs greșit / lipsă", "Facturare", "Servicii / comunicare"];
+const DEPT = ["Achiziții", "Vânzări", "Depozit / Logistică", "Magazin online", "Producție", "Contabilitate"];
+const SURSE = ["Client", "Intern (depozit)", "Recepție marfă"];
+const RECL = ["", "Nedeschisă", "Trimisă", "NC primită", "Refuzată"];
+const PASI = ["Pregătit", "Expediat", "Retur primit"];
 const S_CLS = { "Înregistrată": "s-inregistrata", "În analiză": "s-analiza", "Soluție propusă": "s-solutie", "Rezolvată": "s-rezolvata", "Respinsă": "s-respinsa" };
-const EDIT = ["stare", "responsabil", "termen", "solutie"];
+const EDIT = ["stare", "departament", "responsabil", "termen", "solutie", "cost", "furnizor", "lot", "nir", "reclFurnizor", "ncNr", "ncValoare", "adresa", "dataActiune"];
+const LBL = { stare: "Starea", departament: "Departamentul", responsabil: "Responsabilul", termen: "Termenul", solutie: "Soluția", cost: "Costul", furnizor: "Furnizorul", lot: "Lotul", nir: "NIR-ul", reclFurnizor: "Reclamația la furnizor", ncNr: "Nr. NC", ncValoare: "Valoarea NC", adresa: "Adresa de livrare", dataActiune: "Data de livrare" };
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = {
@@ -197,24 +289,74 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
 };
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const fmtD = iso => iso ? new Date(String(iso).slice(0,10) + "T12:00:00").toLocaleDateString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
-const daysLeft = iso => Math.round((new Date(iso + "T12:00:00") - new Date(today() + "T12:00:00")) / 864e5);
+const fmtDs = iso => iso ? new Date(String(iso).slice(0,10) + "T12:00:00").toLocaleDateString("ro-RO", { day: "2-digit", month: "2-digit" }) : "";
+const dayDiff = (a, b) => Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 864e5);
+const daysLeft = iso => dayDiff(iso, today());
+const fara = v => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const cheieClient = v => fara(v).replace(/\b(srl|sa|s\.r\.l\.|s\.a\.|pfa|ii)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const lei = n => n === "" || n == null || isNaN(n) ? "" : Number(n).toLocaleString("ro-RO", { maximumFractionDigits: 2 }) + " lei";
 const isClosed = r => INCHISE.includes(r.stare);
-const isLate = r => !isClosed(r) && r.termen && daysLeft(r.termen) < 0;
+const limit = r => r.termenInitial || r.termen;                    // întârzierea se judecă după termenul inițial
+const isLate = r => !isClosed(r) && limit(r) && limit(r) < today();
+const hi = r => r.prioritate === "Ridicată";
+const wide = () => window.innerWidth >= 1000;
 
-let prof = LS.get("rg_prof", null);              // {name, code}
-let cache = LS.get("rg_cache", null);            // {rows, at}
+let prof = LS.get("rg_prof", null);              // {name, code, dept}
+let cache = LS.get("rg_cache", null);
 let rows = cache ? cache.rows : [];
 let loadedAt = cache ? cache.at : 0;
-let kpi = "deschise", loading = false;
-let open = null;                                  // {id, base, draft, confirm}
+let preset = "deschise", loading = false, view = "lista";
+let open = null;                                  // {id, base, draft, nota, confirm, conflict, err}
+let repeatC = {}, repeatL = {};
 const photoCache = {};
 
-function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+function toast(m, ms){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms || 3000); }
 async function post(body){
-  const r = await fetch(URL_API, { method: "POST", body: JSON.stringify(Object.assign({ code: prof && prof.code, user: prof && prof.name }, body)) });
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const r = await fetch(URL_API, { method: "POST", body: JSON.stringify(Object.assign({ code: prof && prof.code, user: prof && prof.name }, body)), signal: ctl.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+async function copy(text, okMsg){
+  try { await navigator.clipboard.writeText(text); toast(okMsg || "Copiat"); }
+  catch(e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast(okMsg || "Copiat"); } catch(_) { toast("Nu s-a putut copia."); } ta.remove(); }
+}
+
+/* ---------------------------------------------------------- date derivate */
+function setRows(list){
+  rows = list || [];
+  repeatC = {}; repeatL = {};
+  const lim = addDays(today(), -30);
+  rows.forEach(r => {
+    if ((r.sursa || "Client") === "Client" && r.dataPrimire >= lim) { const k = cheieClient(r.client); if (k) repeatC[k] = (repeatC[k] || 0) + 1; }
+    if (r.lot) { const k = fara(r.lot) + "|" + fara(r.produs || r.furnizor); repeatL[k] = (repeatL[k] || 0) + 1; }
+  });
+}
+setRows(rows);
+function sameName(a, b){ a = fara(a); b = fara(b); if (!a || !b) return false; return a === b || a.split(" ")[0] === b.split(" ")[0]; }
+function mine(r){
+  if (!prof) return false;
+  if (r.responsabil) return sameName(r.responsabil, prof.name);
+  return (prof.dept && r.departament === prof.dept) || sameName(r.inregistrataDe, prof.name);
+}
+const unassigned = r => !r.responsabil && !r.departament;
+const soon = r => !isClosed(r) && !isLate(r) && r.termen && daysLeft(r.termen) <= 3;
+function lastChange(r){
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(r.modificat || "");
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : String(r.primitaApp || r.dataPrimire || "").slice(0, 10);
+}
+const stale = r => !isClosed(r) && lastChange(r) && dayDiff(today(), lastChange(r)) > 5;
+function tags(r){
+  const t = [];
+  const k = cheieClient(r.client); if ((r.sursa || "Client") === "Client" && repeatC[k] >= 2) t.push(`client: ${repeatC[k]} în 30 de zile`);
+  if (r.lot && repeatL[fara(r.lot) + "|" + fara(r.produs || r.furnizor)] >= 2) t.push("lot repetat");
+  if (stale(r)) t.push(`fără mișcare de ${dayDiff(today(), lastChange(r))} zile`);
+  if (r.reclFurnizor === "Trimisă") t.push("furnizor: NC așteptată");
+  return t;
 }
 
 /* ---------------------------------------------------------- încărcare */
@@ -224,7 +366,7 @@ async function load(quiet){
   try {
     const r = await post({ action: "lista" });
     if (r && r.ok) {
-      rows = r.randuri || []; loadedAt = Date.now();
+      setRows(r.randuri); loadedAt = Date.now();
       LS.set("rg_cache", { rows, at: loadedAt });
       $("#netNote").hidden = true;
       if (open) { const fresh = rows.find(x => x.id === open.id); if (fresh && !dirty()) { open.base = fresh; open.draft = pick(fresh); renderSheet(); } }
@@ -236,169 +378,342 @@ async function load(quiet){
     n.textContent = loadedAt ? `Fără legătură cu tabelul. Vezi lista de la ${new Date(loadedAt).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}; modificările nu se pot salva acum.` : "Fără legătură cu tabelul. Încearcă din nou când ai semnal.";
   }
   loading = false; $("#reload").classList.remove("spin");
-  renderList();
+  render();
 }
 
-/* ---------------------------------------------------------- lista */
+/* ---------------------------------------------------------- vederi */
 function show(){
   const ready = !!prof;
-  $("#vSetup").hidden = ready; $("#vList").hidden = !ready;
-  $("#me").hidden = !ready; $("#reload").hidden = !ready;
-  if (ready) { $("#me").textContent = prof.name; renderList(); }
+  $("#vSetup").hidden = ready; $("#me").hidden = !ready; $("#reload").hidden = !ready; $("#vtabs").hidden = !ready;
+  $("#vList").hidden = !(ready && view === "lista");
+  $("#vPreg").hidden = !(ready && view === "pregatit");
+  $("#vRez").hidden = !(ready && view === "rezumat");
+  document.querySelectorAll("#vtabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  if (ready) { $("#me").textContent = prof.name; render(); }
 }
+function render(){
+  if (!prof) return;
+  const np = pregList().filter(r => !r.dataActiune || r.dataActiune <= today()).length, c = $("#cntPreg");
+  c.hidden = !np; c.textContent = np;
+  if (view === "lista") renderList(); else if (view === "pregatit") renderPreg(); else renderRez();
+}
+document.querySelectorAll("#vtabs button").forEach(b => b.onclick = () => { view = b.dataset.view; show(); window.scrollTo(0, 0); });
+
 function fillSelect(sel, opts, cur){
   sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
   sel.value = opts.some(o => o[0] === cur) ? cur : opts[0][0];
 }
 function people(){
-  const s = new Set(); rows.forEach(r => { if (r.responsabil) s.add(r.responsabil); });
-  return [...s].sort((a, b) => a.localeCompare(b, "ro"));
+  const m = {}; rows.forEach(r => { const k = fara(r.responsabil); if (k && !m[k]) m[k] = String(r.responsabil).trim(); });
+  return Object.values(m).sort((a, b) => a.localeCompare(b, "ro"));
 }
 function renderFilters(){
-  fillSelect($("#fStare"), [["deschise", "Deschise"], ...STARI.map(s => [s, s]), ["toate", "Toate stările"]], $("#fStare").value || "deschise");
+  fillSelect($("#fStare"), [["", "Toate stările"], ...STARI.map(s => [s, s])], $("#fStare").value);
   fillSelect($("#fTip"), [["", "Toate tipurile"], ...TIPURI.map(s => [s, s])], $("#fTip").value);
-  fillSelect($("#fResp"), [["", "Toți responsabilii"], ["__me", "Ale mele"], ["__none", "Nealocate"], ...people().map(p => [p, p])], $("#fResp").value);
+  fillSelect($("#fDept"), [["", "Toate departamentele"], ["__none", "Fără departament"], ...DEPT.map(s => [s, s])], $("#fDept").value);
+  fillSelect($("#fResp"), [["", "Toți responsabilii"], ["__reg", "Înregistrate de mine"], ["__none", "Fără responsabil"], ...people().map(p => [fara(p), p])], $("#fResp").value);
+  fillSelect($("#fSursa"), [["", "Toate sursele"], ...SURSE.map(s => [s, s])], $("#fSursa").value);
+  fillSelect($("#fSort"), [["", "Ordine: ce arde întâi"], ["termen", "După termen"], ["nou", "Cele mai noi"], ["client", "După client"], ["furnizor", "După furnizor și lot"], ["dept", "După departament"]], $("#fSort").value);
+  const n = ["fStare", "fTip", "fDept", "fResp", "fSursa", "fSort"].filter(id => $("#" + id).value).length;
+  $("#fToggle").textContent = n ? `Filtre (${n})` : "Filtre";
 }
-function mine(r){ return prof && r.responsabil && r.responsabil.trim().toLowerCase() === prof.name.trim().toLowerCase(); }
+function hay(r){
+  return fara([r.nr, r.client, r.contact, r.produs, r.comanda, r.descriere, r.responsabil, r.departament, r.inregistrataDe, r.solutie, r.email, r.furnizor, r.lot, r.nir, r.ncNr, r.adresa, r.jurnal, r.tip].join(" ")) + " " + String(r.telefon || "").replace(/\D/g, "");
+}
 function filtered(){
-  const q = $("#q").value.trim().toLowerCase(), st = $("#fStare").value, tip = $("#fTip").value, resp = $("#fResp").value;
-  let out = rows.filter(r => {
-    if (kpi === "late" && !isLate(r)) return false;
-    if (kpi === "mine" && !(mine(r) && !isClosed(r))) return false;
-    if (kpi === "deschise" || kpi === "toate") {
-      if (st === "deschise" && isClosed(r)) return false;
-      if (STARI.includes(st) && r.stare !== st) return false;
-    }
-    if (kpi === "inchise" && !isClosed(r)) return false;
+  const q = fara($("#q").value), qd = q.replace(/\D/g, ""), st = $("#fStare").value, tip = $("#fTip").value, dept = $("#fDept").value, resp = $("#fResp").value, sursa = $("#fSursa").value;
+  const searching = !!q;
+  return rows.filter(r => {
+    if (preset === "depasite" && !isLate(r)) return false;
+    if (preset === "nealocate" && !(unassigned(r) && !isClosed(r))) return false;
+    if (preset === "curand" && !soon(r)) return false;
+    if (preset === "mine" && !(mine(r) && !isClosed(r))) return false;
+    if (preset === "inchise" && !isClosed(r)) return false;
+    if (preset === "deschise" && !st && !searching && isClosed(r)) return false;   // căutarea găsește și închisele
+    if (st && r.stare !== st) return false;
     if (tip && r.tip !== tip) return false;
-    if (resp === "__me" && !mine(r)) return false;
+    if (dept === "__none" ? r.departament : dept && r.departament !== dept) return false;
+    if (resp === "__reg" && !sameName(r.inregistrataDe, prof.name)) return false;
     if (resp === "__none" && r.responsabil) return false;
-    if (resp && resp[0] !== "_" && r.responsabil !== resp) return false;
-    if (q && ![r.nr, r.client, r.contact, r.produs, r.comanda, r.descriere, r.responsabil].join(" ").toLowerCase().includes(q)) return false;
+    if (resp && resp[0] !== "_" && fara(r.responsabil) !== resp) return false;
+    if (sursa && (r.sursa || "Client") !== sursa) return false;
+    if (q) { const h = hay(r); if (!q.split(" ").every(w => h.includes(w)) && !(qd.length >= 4 && h.includes(qd))) return false; }
     return true;
   });
-  out.sort((a, b) => (isClosed(a) - isClosed(b)) ||
-    (isClosed(a) ? String(b.dataInchidere).localeCompare(String(a.dataInchidere)) : String(a.termen || "9").localeCompare(String(b.termen || "9"))));
-  return out;
+}
+const byUrg = (a, b) => (hi(b) - hi(a)) || String(a.termen || "9").localeCompare(String(b.termen || "9"));
+function sections(list){
+  const sort = $("#fSort").value;
+  const closedSort = (a, b) => String(b.dataInchidere).localeCompare(String(a.dataInchidere));
+  if (sort) {
+    const key = { termen: r => r.termen || "9", nou: r => r.primitaApp || r.dataPrimire, client: r => fara(r.client), furnizor: r => fara(r.furnizor || "~") + fara(r.lot), dept: r => r.departament || "~" }[sort];
+    const s = list.slice().sort((a, b) => (sort === "nou" ? String(key(b)).localeCompare(String(key(a))) : String(key(a)).localeCompare(String(key(b)))) || byUrg(a, b));
+    if (sort === "dept" || sort === "furnizor" || sort === "client") {
+      const g = [], lab = sort === "dept" ? r => r.departament || "Fără departament" : sort === "furnizor" ? r => r.furnizor || "Fără furnizor" : r => r.client;
+      s.forEach(r => { const l = lab(r); if (!g.length || g[g.length - 1].t !== l) g.push({ t: l, rows: [] }); g[g.length - 1].rows.push(r); });
+      return sort === "client" ? [{ t: "", rows: s }] : g;
+    }
+    return [{ t: "", rows: s }];
+  }
+  const openR = list.filter(r => !isClosed(r)), closed = list.filter(isClosed).sort(closedSort);
+  const late = openR.filter(isLate).sort((a, b) => (hi(b) - hi(a)) || String(limit(a)).localeCompare(String(limit(b))));
+  const una = openR.filter(r => !isLate(r) && unassigned(r)).sort(byUrg);
+  const sn = openR.filter(r => !isLate(r) && !unassigned(r) && soon(r)).sort(byUrg);
+  const rest = openR.filter(r => !isLate(r) && !unassigned(r) && !soon(r)).sort(byUrg);
+  return [{ t: "Termen depășit", cls: "bad", rows: late }, { t: "Nealocate", rows: una }, { t: "Scadente în 3 zile", rows: sn }, { t: "Restul deschise", rows: rest }, { t: "Închise", rows: closed }].filter(s => s.rows.length);
 }
 function termenTxt(r){
-  if (isClosed(r)) return r.dataInchidere ? `închisă ${fmtD(r.dataInchidere)}` : "închisă";
+  if (isClosed(r)) { const z = r.dataInchidere && r.dataPrimire ? dayDiff(r.dataInchidere, r.dataPrimire) : null; return `închisă ${fmtDs(r.dataInchidere)}${z != null ? ` · în ${z} ${z === 1 ? "zi" : "zile"}` : ""}`; }
   if (!r.termen) return "";
+  const moved = r.termenInitial && r.termenInitial !== r.termen;
+  if (isLate(r)) { const d = -dayDiff(limit(r), today()); return `<span class="late">termen depășit cu ${d} ${d === 1 ? "zi" : "zile"}</span>${moved ? ` · mutat la ${fmtDs(r.termen)}` : ""}`; }
   const d = daysLeft(r.termen);
-  if (d < 0) return `<span class="late">termen depășit cu ${-d} ${-d === 1 ? "zi" : "zile"}</span>`;
-  if (d === 0) return `<span class="late">termen azi</span>`;
-  return `termen în ${d} ${d === 1 ? "zi" : "zile"}`;
+  return (d === 0 ? `<span class="late">termen azi</span>` : `termen în ${d} ${d === 1 ? "zi" : "zile"}`) + (moved ? " (mutat)" : "");
+}
+const whoTxt = r => [r.departament, r.responsabil].filter(Boolean).join(" · ") || "nealocată";
+function card(r){
+  const tg = tags(r);
+  return `<button type="button" class="row ${isClosed(r) ? "closed" : ""}" data-id="${esc(r.id)}">
+    <div class="r1"><span class="nr">${esc(r.nr)}</span><span class="pill ${S_CLS[r.stare] || "s-inregistrata"}">${esc(r.stare || "Înregistrată")}</span></div>
+    <div class="client">${esc(r.client)}</div>
+    ${r.produs ? `<div class="prod">${esc(r.produs)}${r.cantitate ? " · " + esc(r.cantitate) : ""}${r.lot ? " · lot " + esc(r.lot) : ""}</div>` : ""}
+    ${isClosed(r) && r.solutie ? `<div class="desc">→ ${esc(r.solutie)}</div>` : r.descriere ? `<div class="desc">${esc(r.descriere)}</div>` : ""}
+    <div class="r3"><span class="tag">${esc(r.tip || "fără tip")}</span>${(r.sursa || "Client") !== "Client" ? `<span class="tag">${esc(r.sursa)}</span>` : ""}<span>${termenTxt(r)}</span><span>${esc(whoTxt(r))}</span>${!isClosed(r) && hi(r) ? '<span class="hi">prioritate ridicată</span>' : ""}${tg.map(x => `<span class="flag">${esc(x)}</span>`).join("")}</div>
+  </button>`;
+}
+function tableRows(list){
+  return list.map(r => `<tr class="trow ${isClosed(r) ? "closed" : ""}" data-id="${esc(r.id)}" tabindex="0">
+    <td><span class="nr">${esc(r.nr)}</span><br><span class="small">${fmtDs(r.dataPrimire)}</span></td>
+    <td><b>${esc(r.client)}</b>${tags(r).map(x => `<br><span class="flag">${esc(x)}</span>`).join("")}</td>
+    <td>${esc(r.tip || "")}${!isClosed(r) && hi(r) ? '<br><span class="hi">ridicată</span>' : ""}</td>
+    <td>${esc(r.produs || "")}${r.lot ? `<br><span class="small">lot ${esc(r.lot)}</span>` : ""}</td>
+    <td class="tdesc">${esc(isClosed(r) && r.solutie ? "→ " + r.solutie : r.descriere || "")}</td>
+    <td>${esc(whoTxt(r))}</td>
+    <td><span class="pill ${S_CLS[r.stare] || "s-inregistrata"}">${esc(r.stare)}</span></td>
+    <td class="small">${termenTxt(r)}</td></tr>`).join("");
 }
 function renderList(){
-  if (!prof) return;
   renderFilters();
-  const open_ = rows.filter(r => !isClosed(r));
-  const k = [["deschise", open_.length, "Deschise"], ["late", rows.filter(isLate).length, "Termen depășit"],
-             ["mine", open_.filter(mine).length, "Ale mele"], ["inchise", rows.length - open_.length, "Închise"]];
-  $("#kpis").innerHTML = k.map(([id, n, l]) => `<button type="button" class="kpi ${id === "late" && n ? "late" : ""}" data-k="${id}" aria-pressed="${kpi === id}"><b>${loadedAt ? n : "–"}</b><span>${l}</span></button>`).join("");
-  $("#kpis").querySelectorAll(".kpi").forEach(b => b.onclick = () => { kpi = kpi === b.dataset.k && kpi !== "deschise" ? "deschise" : b.dataset.k; if (kpi === "inchise") $("#fStare").value = "toate"; else if ($("#fStare").value === "toate" && kpi === "deschise") $("#fStare").value = "deschise"; renderList(); });
+  const openR = rows.filter(r => !isClosed(r));
+  const chips = [["deschise", openR.length, "deschise"], ["depasite", rows.filter(isLate).length, "depășite", "bad"], ["nealocate", openR.filter(unassigned).length, "nealocate"],
+    ["curand", rows.filter(soon).length, "în 3 zile"], ["mine", openR.filter(mine).length, "ale mele"], ["inchise", rows.length - openR.length, "închise"]];
+  $("#sum").innerHTML = chips.map(([id, n, l, cls]) => `<button type="button" class="schip ${cls && n ? cls : ""}" data-p="${id}" aria-pressed="${preset === id}"><b>${loadedAt ? n : "–"}</b> ${l}</button>`).join("");
+  $("#sum").querySelectorAll(".schip").forEach(b => b.onclick = () => { preset = b.dataset.p; renderList(); });
   const list = filtered();
   $("#count").textContent = loadedAt ? `${list.length} ${list.length === 1 ? "reclamație" : "reclamații"}` : "";
   $("#updated").textContent = loadedAt ? `actualizat ${new Date(loadedAt).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}` : "";
   const box = $("#list");
   if (!loadedAt) { box.innerHTML = `<div class="card empty">Se încarcă reclamațiile din tabel…</div>`; return; }
   if (!rows.length) { box.innerHTML = `<div class="card empty">Nicio reclamație în tabel încă. Cele trimise din aplicația de pe telefon apar aici.</div>`; return; }
-  if (!list.length) { box.innerHTML = `<div class="card empty">Nimic pentru filtrele alese.</div>`; return; }
-  box.innerHTML = list.map(r => `<button type="button" class="row ${isLate(r) ? "late" : ""} ${!isClosed(r) && r.prioritate === "Ridicată" ? "hi" : ""} ${isClosed(r) ? "closed" : ""}" data-id="${esc(r.id)}">
-    <div class="r1"><span class="nr">${esc(r.nr)}</span><span class="pill ${S_CLS[r.stare] || "s-inregistrata"}">${esc(r.stare || "Înregistrată")}</span></div>
-    <div class="client">${esc(r.client)}</div>
-    ${r.descriere ? `<div class="desc">${esc(r.descriere)}</div>` : ""}
-    <div class="r3"><span class="tag">${esc(r.tip || "fără tip")}</span><span>${termenTxt(r)}</span><span>${r.responsabil ? esc(r.responsabil) : "nealocată"}</span>${!isClosed(r) && r.prioritate === "Ridicată" ? '<span class="hi">prioritate ridicată</span>' : ""}</div>
-  </button>`).join("");
-  box.querySelectorAll(".row").forEach(b => b.onclick = () => openSheet(b.dataset.id));
+  if (!list.length) { box.innerHTML = `<div class="card empty">Nimic pentru ce ai ales. Schimbă filtrele sau caută altceva.</div>`; return; }
+  const secs = sections(list);
+  if (wide()) {
+    box.innerHTML = `<div class="tbox"><table class="tbl"><thead><tr><th>Nr.</th><th>Client</th><th>Tip</th><th>Produs</th><th>Problema / soluția</th><th>La cine</th><th>Stare</th><th>Termen</th></tr></thead>
+      ${secs.map(s => `<tbody>${s.t ? `<tr class="sec ${s.cls || ""}"><td colspan="8">${esc(s.t)} · ${s.rows.length}</td></tr>` : ""}${tableRows(s.rows)}</tbody>`).join("")}</table></div>`;
+  } else {
+    box.innerHTML = secs.map(s => `${s.t ? `<h3 class="sech ${s.cls || ""}">${esc(s.t)} <span>${s.rows.length}</span></h3>` : ""}<div class="list">${s.rows.map(card).join("")}</div>`).join("");
+  }
+  box.querySelectorAll("[data-id]").forEach(b => { b.onclick = () => openSheet(b.dataset.id); b.onkeydown = e => { if (e.key === "Enter") openSheet(b.dataset.id); }; });
 }
-["q", "fStare", "fTip", "fResp"].forEach(id => $("#" + id).addEventListener("input", () => { if (id === "fStare" && kpi !== "late" && kpi !== "mine") kpi = $("#fStare").value === "deschise" ? "deschise" : "toate"; renderList(); }));
+["q", "fStare", "fTip", "fDept", "fResp", "fSursa", "fSort"].forEach(id => $("#" + id).addEventListener("input", () => { if (id === "fStare" && $("#fStare").value && preset !== "inchise") preset = INCHISE.includes($("#fStare").value) ? "toate" : preset; renderList(); }));
+$("#fToggle").onclick = () => { const f = $("#filters"); f.hidden = !f.hidden; $("#fToggle").setAttribute("aria-expanded", String(!f.hidden)); };
+let wasWide = wide();
+window.addEventListener("resize", () => { if (wide() !== wasWide) { wasWide = wide(); render(); } });
+
+/* ---------------------------------------------------------- de pregătit (depozit) */
+function lastStep(r){ const l = String(r.pasi || "").trim().split("\n").filter(Boolean); return l.length ? l[l.length - 1] : ""; }
+function pregList(){
+  return rows.filter(r => !isClosed(r) && (r.dataActiune || r.departament === "Depozit / Logistică" || r.pasi));
+}
+function renderPreg(){
+  const box = $("#vPreg"), t = today(), tm = addDays(t, 1);
+  const list = pregList().sort((a, b) => String(a.dataActiune || "9").localeCompare(String(b.dataActiune || "9")) || fara(a.adresa || a.client).localeCompare(fara(b.adresa || b.client)));
+  const groups = [["Întârziate", r => r.dataActiune && r.dataActiune < t, "bad"], ["Azi", r => r.dataActiune === t], ["Mâine", r => r.dataActiune === tm], ["Mai târziu", r => r.dataActiune > tm], ["Fără dată de livrare", r => !r.dataActiune]];
+  let html = `<p class="small" style="margin:2px 2px 10px">Reclamațiile deschise care au o dată de livrare sau țin de Depozit / Logistică. Apasă un pas când e făcut; se scrie în tabel cu ora și numele tău.</p>`;
+  if (!list.length) html += `<div class="card empty">Nimic de pregătit. Aici apar reclamațiile cărora li se pune o „Dată de livrare / ridicare” sau departamentul Depozit / Logistică.</div>`;
+  groups.forEach(([title, f, cls]) => {
+    const g = list.filter(f); if (!g.length) return;
+    html += `<h3 class="sech ${cls || ""}">${title} <span>${g.length}</span></h3><div class="list">${g.map(r => `<div class="row pcard" data-id="${esc(r.id)}">
+      <div class="r1"><span class="nr">${esc(r.nr)}${r.dataActiune ? " · " + fmtDs(r.dataActiune) : ""}</span><span class="tag">${esc(r.solicitare || r.tip || "")}</span></div>
+      <div class="client">${esc(r.client)}</div>
+      <div class="prod">${esc(r.produs || "produs nescris")}${r.cantitate ? " · " + esc(r.cantitate) : ""}</div>
+      <div class="small">${r.adresa ? esc(r.adresa) : "adresă nescrisă"}${r.telefon ? " · " + esc(r.telefon) : ""}</div>
+      ${lastStep(r) ? `<div class="small step">${esc(lastStep(r))}</div>` : ""}
+      <div class="steps">${PASI.map(p => `<button type="button" data-pas="${p}">${p}</button>`).join("")}<button type="button" class="more" data-open="1">Deschide</button></div></div>`).join("")}</div>`;
+  });
+  box.innerHTML = html;
+  box.querySelectorAll(".pcard").forEach(c => {
+    c.querySelectorAll("[data-pas]").forEach(b => b.onclick = () => doStep(c.dataset.id, b.dataset.pas, b));
+    c.querySelector("[data-open]").onclick = () => openSheet(c.dataset.id);
+  });
+}
+async function doStep(id, pas, btn){
+  if (btn) btn.disabled = true;
+  try {
+    const res = await post({ action: "modifica", id, pas });
+    if (res && res.ok) { merge(res.rand); toast(`${pas}: scris în tabel`); if (open && open.id === id) { open.base = res.rand; renderSheet(); } render(); }
+    else toast("Nu s-a salvat: " + ((res && (res.mesaj || res.error)) || "eroare"));
+  } catch(e) { toast("Fără semnal. Pasul nu s-a salvat."); }
+  if (btn) btn.disabled = false;
+}
+function merge(rand){ const i = rows.findIndex(x => x.id === rand.id); if (i >= 0) rows[i] = rand; else rows.push(rand); setRows(rows); LS.set("rg_cache", { rows, at: loadedAt }); }
+
+/* ---------------------------------------------------------- rezumat lunar */
+let rezLuna = today().slice(0, 7);
+function median(a){ if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function countBy(list, f){ const m = {}; list.forEach(r => { const k = f(r) || "—"; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
+function renderRez(){
+  const box = $("#vRez");
+  const months = [...new Set(rows.map(r => String(r.dataPrimire).slice(0, 7)).filter(Boolean).concat([today().slice(0, 7)]))].sort().reverse();
+  if (!months.includes(rezLuna) && rezLuna !== "tot") rezLuna = months[0];
+  const inM = d => rezLuna === "tot" || String(d || "").slice(0, 7) === rezLuna;
+  const prim = rows.filter(r => inM(r.dataPrimire)), inch = rows.filter(r => isClosed(r) && inM(r.dataInchidere));
+  const zile = inch.filter(r => r.dataPrimire && r.dataInchidere).map(r => dayDiff(r.dataInchidere, r.dataPrimire));
+  const laTimp = inch.filter(r => r.dataInchidere && limit(r) && r.dataInchidere <= limit(r)).length;
+  const cost = prim.reduce((s, r) => s + (Number(r.cost) || 0), 0), recup = prim.filter(r => r.reclFurnizor === "NC primită").reduce((s, r) => s + (Number(r.ncValoare) || 0), 0);
+  const astept = prim.filter(r => r.reclFurnizor === "Trimisă").length;
+  const med = median(zile);
+  const name = m => m === "tot" ? "Toată perioada" : new Date(m + "-15").toLocaleDateString("ro-RO", { month: "long", year: "numeric" });
+  const tbl = (title, pairs, total) => `<div class="card"><h3 class="ct">${title}</h3>${pairs.length ? `<table class="mini">${pairs.map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${n}</td><td class="bar"><i style="width:${Math.round(n / total * 100)}%"></i></td></tr>`).join("")}</table>` : `<p class="small" style="margin:0">Nimic în perioada aleasă.</p>`}</div>`;
+  const repC = countBy(prim.filter(r => (r.sursa || "Client") === "Client"), r => r.client).filter(x => x[1] >= 2).slice(0, 8);
+  const furn = countBy(prim.filter(r => r.furnizor), r => r.furnizor).slice(0, 8);
+  box.innerHTML = `<div class="rezhead"><select id="rezSel" aria-label="Luna">${months.map(m => `<option value="${m}">${esc(name(m))}</option>`).join("")}<option value="tot">Toată perioada</option></select><button type="button" class="fbtn" id="csv">Descarcă CSV</button></div>
+    <div class="kgrid">
+      <div class="k"><b>${prim.length}</b><span>primite</span></div>
+      <div class="k"><b>${inch.length}</b><span>închise</span></div>
+      <div class="k"><b>${med == null ? "–" : String(med).replace(".", ",")}</b><span>zile până la închidere (mediana)</span></div>
+      <div class="k"><b>${inch.length ? Math.round(laTimp / inch.length * 100) + "%" : "–"}</b><span>închise în termenul inițial</span></div>
+      <div class="k"><b>${cost ? lei(cost) : "–"}</b><span>cost scris la reclamații</span></div>
+      <div class="k"><b>${recup ? lei(recup) : "–"}</b><span>recuperat de la furnizori${astept ? ` · ${astept} NC așteptate` : ""}</span></div>
+    </div>
+    <p class="small" style="margin:0 2px 12px">Primite = după data primirii; închise = după data închiderii. Deschise acum, din toate lunile: ${rows.filter(r => !isClosed(r)).length}, din care ${rows.filter(isLate).length} cu termenul inițial depășit. Costul apare numai unde a fost completat.</p>
+    <div class="rezgrid">${tbl("Pe tip", countBy(prim, r => r.tip), prim.length)}${tbl("Pe departament", countBy(prim, r => r.departament || "nealocat"), prim.length)}${tbl("Pe sursă", countBy(prim, r => r.sursa || "Client"), prim.length)}${tbl("Clienți cu 2 sau mai multe", repC, prim.length)}${tbl("Pe furnizor", furn, prim.length)}</div>`;
+  $("#rezSel").value = rezLuna; $("#rezSel").onchange = e => { rezLuna = e.target.value; renderRez(); };
+  $("#csv").onclick = () => {
+    const cols = [["nr", "Nr"], ["dataPrimire", "Data primirii"], ["termenInitial", "Termen inițial"], ["termen", "Termen"], ["stare", "Stare"], ["dataInchidere", "Data închiderii"], ["departament", "Departament"], ["responsabil", "Responsabil"], ["sursa", "Sursă"], ["client", "Client"], ["tip", "Tip"], ["prioritate", "Prioritate"], ["comanda", "Comandă / factură"], ["produs", "Produs"], ["cantitate", "Cantitate"], ["descriere", "Descriere"], ["solutie", "Soluție"], ["cost", "Cost (lei)"], ["furnizor", "Furnizor"], ["lot", "Lot"], ["reclFurnizor", "Reclamație furnizor"], ["ncNr", "NC nr"], ["ncValoare", "NC valoare"], ["inregistrataDe", "Înregistrată de"]];
+    const qv = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = "﻿" + [cols.map(c => qv(c[1])).join(";"), ...prim.map(r => cols.map(c => qv(typeof r[c[0]] === "number" ? String(r[c[0]]).replace(".", ",") : r[c[0]])).join(";"))].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = `reclamatii-${rezLuna}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  };
+}
 
 /* ---------------------------------------------------------- fișa */
-const pick = r => ({ stare: r.stare || "Înregistrată", responsabil: r.responsabil || "", termen: r.termen || "", solutie: r.solutie || "" });
-function dirty(){ return open && EDIT.some(k => String(open.draft[k]) !== String(pick(open.base)[k])); }
+const pick = r => { const o = {}; EDIT.forEach(k => { o[k] = r[k] == null ? "" : r[k]; }); o.stare = o.stare || "Înregistrată"; return o; };
+const same = (a, b) => String(a ?? "").trim() === String(b ?? "").trim();
+function dirty(){ return !!open && (EDIT.some(k => !same(open.draft[k], pick(open.base)[k])) || !!String(open.nota || "").trim()); }
 function openSheet(id){
   const r = rows.find(x => x.id === id); if (!r) return;
-  open = { id, base: r, draft: pick(r), confirm: false };
+  open = { id, base: r, draft: pick(r), nota: "", confirm: false, conflict: "", err: "" };
   history.pushState({ fisa: id }, ""); renderSheet();
 }
-function closeSheet(force){
-  if (!open) return;
-  if (!force && dirty()) { open.confirm = true; renderSheet(); return; }
-  open = null; $("#sheetRoot").innerHTML = ""; document.body.style.overflow = "";
-}
-window.addEventListener("popstate", () => { if (open) { if (dirty()) { history.pushState({ fisa: open.id }, ""); open.confirm = true; renderSheet(); } else closeSheet(true); } });
+function closeNow(){ open = null; $("#sheetRoot").innerHTML = ""; document.body.style.overflow = ""; }
+window.addEventListener("popstate", () => { if (open) { capture(); if (dirty()) { history.pushState({ fisa: open.id }, ""); open.confirm = true; renderSheet(); } else closeNow(); } });
 function capture(){
   if (!open) return;
-  const g = id => { const el = document.getElementById(id); return el ? el.value : undefined; };
-  ["responsabil", "termen", "solutie"].forEach(k => { const v = g("e_" + k); if (v !== undefined) open.draft[k] = v; });
+  EDIT.forEach(k => { if (k === "stare") return; const el = document.getElementById("e_" + k); if (el) open.draft[k] = el.value; });
+  const n = document.getElementById("e_nota"); if (n) open.nota = n.value;
 }
 function kv(pairs){ return `<dl class="kv">${pairs.filter(p => p[1]).map(([k, v, raw]) => `<dt>${esc(k)}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`; }
+const inp = (k, label, d, extra) => `<div class="f"><label for="e_${k}">${label}</label><input id="e_${k}" value="${esc(d[k])}" ${extra || ""}></div>`;
+function replyText(r, d){
+  const sol = String(d.solutie || "").trim();
+  return `Bună ziua,\n\nReferitor la reclamația ${r.nr}${r.comanda ? " (" + r.comanda + ")" : ""}: ${sol || "am înregistrat-o și o analizăm; revenim cu un răspuns până la " + fmtD(d.termen || r.termen)}.\n\nMulțumim,\n${prof.name}, Campack`;
+}
 function renderSheet(){
   const root = $("#sheetRoot");
   if (!open) { root.innerHTML = ""; return; }
   const scroll = root.querySelector(".sh-body") ? root.querySelector(".sh-body").scrollTop : 0;
+  const act = document.activeElement && document.activeElement.id, selS = document.activeElement && document.activeElement.selectionStart;
   const r = open.base, d = open.draft, ch = dirty();
+  const cl = (r.sursa || "Client") === "Client";
   const tel = r.telefon ? `<a href="tel:${esc(String(r.telefon).replace(/\s+/g, ""))}">${esc(r.telefon)}</a>` : "";
-  const mail = r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : "";
+  const mail = r.email ? `${esc(r.email)} <button type="button" class="lnk" data-copy="${esc(r.email)}">copiază</button>` : "";
   const ppl = [...new Set([prof.name, ...people()])].filter(Boolean);
+  const closing = INCHISE.includes(d.stare), need = closing && (!String(d.responsabil).trim() || !String(d.solutie).trim());
+  const supOpen = !!(r.furnizor || r.lot || r.nir || r.reclFurnizor || !cl || d.furnizor || d.lot || d.reclFurnizor);
+  const whOpen = !!(r.adresa || r.dataActiune || r.pasi || r.departament === "Depozit / Logistică" || d.adresa || d.dataActiune);
+  const jurnal = String(r.jurnal || "").split("\n").filter(Boolean).reverse();
   root.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Fișa reclamației ${esc(r.nr)}">
     <div class="sh-head"><div class="in">
       <button class="back" id="shBack" type="button" aria-label="Înapoi la listă">←</button>
-      <div style="min-width:0">
-        <div class="nr">${esc(r.nr)} · primită ${fmtD(r.dataPrimire)}</div>
+      <div style="min-width:0;flex:1">
+        <div class="nr">${esc(r.nr)} <button type="button" class="lnk" data-copy="${esc(r.nr)}">copiază</button> · primită ${fmtD(r.dataPrimire)}</div>
         <h2>${esc(r.client)}</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill ${S_CLS[r.stare] || "s-inregistrata"}">${esc(r.stare)}</span><span class="tag">${esc(r.tip || "fără tip")}</span><span class="small">${termenTxt(r)}</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill ${S_CLS[r.stare] || "s-inregistrata"}">${esc(r.stare)}</span><span class="tag">${esc(r.tip || "fără tip")}</span>${!cl ? `<span class="tag">${esc(r.sursa)}</span>` : ""}<span class="small">${termenTxt(r)}</span>${tags(r).map(x => `<span class="flag">${esc(x)}</span>`).join("")}</div>
       </div>
     </div></div>
     <div class="sh-body"><div class="in">
       ${open.confirm ? `<div class="confirm"><span>Ai modificări nesalvate.</span><div class="acts"><button type="button" id="cfKeep">Rămân</button><button type="button" class="go" id="cfDrop">Renunț la ele</button></div></div>` : ""}
-      ${open.conflict ? `<div class="note warn">${esc(open.conflict)}</div>` : ""}
+      ${open.conflict ? `<div class="note warn">${open.conflict}</div>` : ""}
+      <div class="card sec">
+        <h3>Reclamația</h3>
+        ${kv([["Ce s-a întâmplat", r.descriere], ["Produs", [r.produs, r.cantitate].filter(Boolean).join(" · ")], ["Comandă / factură / aviz", r.comanda], ["Ce cere clientul", r.solicitare], ["Prioritate", r.prioritate !== "Normală" ? r.prioritate : ""], ["Primită prin", r.canal], ["Înregistrată de", r.inregistrataDe]])}
+        ${cl ? `<div class="sub">${kv([["Persoană de contact", r.contact], ["Telefon", tel, true], ["Email", mail, true]])}</div>` : ""}
+      </div>
+      ${r.poze && r.poze.length ? `<div class="card sec"><h3>Poze</h3><div class="photos">${r.poze.map((u, i) => `<button type="button" class="ph" data-ph="${i}" aria-label="Poza ${i + 1}">${photoCache[u] ? `<img src="${photoCache[u]}" alt="">` : "se încarcă…"}</button>`).join("")}</div></div>` : ""}
       <div class="card sec">
         <h3>Ce faci cu ea</h3>
         <div class="stari" role="group" aria-label="Stare">${STARI.map(s => `<button type="button" data-st="${esc(s)}" aria-pressed="${d.stare === s}">${esc(s)}</button>`).join("")}</div>
         <div class="two">
-          <div class="f"><label for="e_responsabil">Responsabil</label><input id="e_responsabil" list="ppl" value="${esc(d.responsabil)}" placeholder="nealocată" autocomplete="off"><datalist id="ppl">${ppl.map(p => `<option value="${esc(p)}">`).join("")}</datalist></div>
-          <div class="f"><label for="e_termen">Termen de răspuns</label><input id="e_termen" type="date" value="${esc(d.termen)}"></div>
+          <div class="f"><label for="e_departament">Departament</label><select id="e_departament"><option value="">— nealocat —</option>${DEPT.map(x => `<option ${d.departament === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+          <div class="f"><label for="e_responsabil">Responsabil${closing ? ' <span class="req">*</span>' : ' <span class="small">(opțional)</span>'}</label><input id="e_responsabil" list="ppl" value="${esc(d.responsabil)}" placeholder="persoana" autocomplete="off"><datalist id="ppl">${ppl.map(p => `<option value="${esc(p)}">`).join("")}</datalist></div>
         </div>
-        <div class="f" style="margin-bottom:0"><label for="e_solutie">Soluție / note</label><textarea id="e_solutie" placeholder="Ce s-a verificat, ce s-a promis clientului, nr. notei de credit…">${esc(d.solutie)}</textarea></div>
+        <div class="two">
+          <div class="f"><label for="e_termen">Termen de răspuns</label><input id="e_termen" type="date" value="${esc(d.termen)}">${r.termenInitial && r.termenInitial !== d.termen ? `<span class="small">termen inițial ${fmtD(r.termenInitial)}; întârzierea se numără de la el</span>` : ""}</div>
+          <div class="f"><label for="e_cost">Cost (lei) <span class="small">marfă, transport, reducere</span></label><input id="e_cost" inputmode="decimal" value="${esc(d.cost)}" placeholder="0"></div>
+        </div>
+        <div class="f"><label for="e_solutie">${cl ? "Răspunsul pentru client" : "Soluția"} ${closing ? '<span class="req">*</span>' : ""}<span class="small"> ${cl ? "(îl vede și colegul care a înregistrat-o)" : ""}</span></label><textarea id="e_solutie" placeholder="Ce s-a hotărât, ce i se dă clientului, nr. notei de credit…">${esc(d.solutie)}</textarea></div>
+        <div class="f" style="margin-bottom:0"><label for="e_nota">Notă internă <span class="small">(se adaugă la istoric, nu șterge nimic)</span></label><input id="e_nota" value="${esc(open.nota)}" placeholder="ex. am sunat clientul, revine mâine" autocomplete="off"></div>
+        ${`<p class="err" id="needMsg" ${need ? "" : "hidden"}>Ca să închizi reclamația, scrie responsabilul și ${cl ? "răspunsul pentru client" : "soluția"}.</p>`}
+        ${open.err ? `<p class="err">${esc(open.err)}</p>` : ""}
+        ${cl ? `<button type="button" class="lnk" id="reply" style="margin-top:10px">Copiază un răspuns pentru client</button>` : ""}
       </div>
-      <div class="card sec">
-        <h3>Reclamația</h3>
-        ${kv([["Ce s-a întâmplat", r.descriere], ["Ce cere clientul", r.solicitare], ["Prioritate", r.prioritate], ["Comandă / factură", r.comanda], ["Produs", r.produs], ["Cantitate", r.cantitate], ["Primită prin", r.canal]])}
-      </div>
-      ${r.poze && r.poze.length ? `<div class="card sec"><h3>Poze</h3><div class="photos">${r.poze.map((u, i) => `<button type="button" class="ph" data-ph="${i}" aria-label="Poza ${i + 1}">${photoCache[u] ? `<img src="${photoCache[u]}" alt="">` : "se încarcă…"}</button>`).join("")}</div></div>` : ""}
-      <div class="card sec">
-        <h3>Client</h3>
-        ${kv([["Firmă", r.client], ["Persoană de contact", r.contact], ["Telefon", tel, true], ["Email", mail, true]])}
-      </div>
+      <details class="card sec fold" id="dWh" ${whOpen ? "open" : ""}>
+        <summary>Depozit și livrare</summary>
+        ${inp("adresa", "Adresa de livrare / ridicare", d, 'autocomplete="off"')}
+        <div class="f"><label for="e_dataActiune">Data de livrare / ridicare <span class="small">(apare în „De pregătit”)</span></label><input id="e_dataActiune" type="date" value="${esc(d.dataActiune)}"></div>
+        <div class="steps">${PASI.map(p => `<button type="button" data-pas="${p}">${p}</button>`).join("")}</div>
+        ${r.pasi ? `<div class="log">${String(r.pasi).split("\n").filter(Boolean).reverse().map(l => `<div>${esc(l)}</div>`).join("")}</div>` : `<p class="small" style="margin:8px 0 0">Apasă un pas când e făcut; se scrie cu ora și numele tău.</p>`}
+      </details>
+      <details class="card sec fold" id="dSup" ${supOpen ? "open" : ""}>
+        <summary>Furnizor și lot</summary>
+        <div class="two">${inp("furnizor", "Furnizor", d, 'autocomplete="off"')}${inp("lot", "Lot", d)}</div>
+        <div class="two">${inp("nir", "NIR / factură furnizor", d)}
+          <div class="f"><label for="e_reclFurnizor">Reclamația la furnizor</label><select id="e_reclFurnizor">${RECL.map(x => `<option value="${esc(x)}" ${d.reclFurnizor === x ? "selected" : ""}>${x || "— nu e cazul —"}</option>`).join("")}</select></div></div>
+        <div class="two">${inp("ncNr", "Nr. notă de credit (NC)", d)}${inp("ncValoare", "Valoare NC (lei)", d, 'inputmode="decimal"')}</div>
+      </details>
       <div class="card sec">
         <h3>Istoric</h3>
-        ${kv([["Înregistrată de", r.inregistrataDe], ["Primită în aplicație", r.primitaApp ? new Date(r.primitaApp).toLocaleString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""], ["Închisă", r.dataInchidere ? fmtD(r.dataInchidere) : ""], ["Ultima modificare", r.modificat]])}
+        ${jurnal.length ? `<div class="log">${jurnal.map(l => `<div>${esc(l)}</div>`).join("")}</div>` : kv([["Primită în aplicație", r.primitaApp ? new Date(r.primitaApp).toLocaleString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""], ["Închisă", r.dataInchidere ? fmtD(r.dataInchidere) : ""], ["Ultima modificare", r.modificat]]) || `<p class="small" style="margin:0">Nicio modificare încă.</p>`}
       </div>
     </div></div>
     <div class="savebar"><div class="in">
       <button class="btn ghost" id="shCancel" type="button">${ch ? "Renunță" : "Înapoi"}</button>
-      <button class="btn" id="shSave" type="button" ${ch ? "" : "disabled"}>${ch ? "Salvează în tabel" : "Nicio modificare"}</button>
+      <button class="btn" id="shSave" type="button" ${ch && !need ? "" : "disabled"}>${ch ? "Salvează în tabel" : "Nicio modificare"}</button>
     </div></div>
   </div>`;
   document.body.style.overflow = "hidden";
   root.querySelector(".sh-body").scrollTop = scroll;
-  $("#shBack").onclick = () => { capture(); if (dirty()) { open.confirm = true; renderSheet(); } else history.back(); };
-  $("#shCancel").onclick = () => { if (dirty()) { open.draft = pick(open.base); open.confirm = false; renderSheet(); } else { history.back(); } };
+  if (act && document.getElementById(act)) { const el = document.getElementById(act); el.focus(); if (selS != null && el.setSelectionRange) try { el.setSelectionRange(selS, selS); } catch(e) {} }
+  $("#shBack").onclick = () => { capture(); if (dirty()) { open.confirm = true; renderSheet(); root.querySelector(".sh-body").scrollTop = 0; } else history.back(); };
+  $("#shCancel").onclick = () => { capture(); if (dirty()) { open.draft = pick(open.base); open.nota = ""; open.confirm = false; open.conflict = ""; open.err = ""; renderSheet(); } else history.back(); };
   $("#shSave").onclick = save;
-  root.querySelectorAll(".stari button").forEach(b => b.onclick = () => { capture(); open.draft.stare = b.dataset.st; renderSheet(); });
-  ["e_responsabil", "e_termen", "e_solutie"].forEach(id => $("#" + id).addEventListener("input", () => { capture(); const s = $("#shSave"), c = dirty(); s.disabled = !c; s.textContent = c ? "Salvează în tabel" : "Nicio modificare"; $("#shCancel").textContent = c ? "Renunță" : "Înapoi"; }));
+  root.querySelectorAll(".stari button").forEach(b => b.onclick = () => { capture(); open.draft.stare = b.dataset.st; open.err = ""; renderSheet(); });
+  const refreshBar = () => { capture(); const c = dirty(), cls = INCHISE.includes(open.draft.stare), nd = cls && (!String(open.draft.responsabil).trim() || !String(open.draft.solutie).trim()); const s = $("#shSave"); s.disabled = !c || nd; s.textContent = c ? "Salvează în tabel" : "Nicio modificare"; $("#shCancel").textContent = c ? "Renunță" : "Înapoi"; const m = $("#needMsg"); if (m) m.hidden = !nd; };
+  root.querySelectorAll(".sheet input, .sheet textarea, .sheet select").forEach(el => el.addEventListener("input", refreshBar));
   const k = $("#cfKeep"); if (k) k.onclick = () => { open.confirm = false; renderSheet(); };
-  const dr = $("#cfDrop"); if (dr) dr.onclick = () => { open = null; root.innerHTML = ""; document.body.style.overflow = ""; if (history.state && history.state.fisa) history.back(); };
+  const dr = $("#cfDrop"); if (dr) dr.onclick = () => { closeNow(); if (history.state && history.state.fisa) history.back(); };
   root.querySelectorAll("[data-ph]").forEach(b => b.onclick = () => { const u = r.poze[+b.dataset.ph]; if (photoCache[u]) lightbox(photoCache[u]); });
+  root.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(b.dataset.copy));
+  root.querySelectorAll(".sheet [data-pas]").forEach(b => b.onclick = () => { capture(); doStep(r.id, b.dataset.pas, b); });
+  const rp = $("#reply"); if (rp) rp.onclick = () => { capture(); copy(replyText(r, open.draft), "Răspunsul e copiat; lipește-l în email"); };
   loadPhotos(r);
 }
 async function loadPhotos(r){
   for (const u of (r.poze || [])) {
-    if (photoCache[u]) continue;
+    if (u in photoCache) continue;
     photoCache[u] = "";
-    try { const p = await post({ action: "poza", url: u }); if (p && p.ok) { photoCache[u] = `data:${p.tip};base64,${p.date}`; if (open && open.id === r.id) renderSheet(); } else delete photoCache[u]; }
+    try { const p = await post({ action: "poza", url: u }); if (p && p.ok) { photoCache[u] = `data:${p.tip};base64,${p.date}`; if (open && open.id === r.id) { capture(); renderSheet(); } } else delete photoCache[u]; }
     catch(e) { delete photoCache[u]; }
   }
 }
@@ -407,31 +722,41 @@ function lightbox(src){
   el.innerHTML = `<img src="${src}" alt="Poza reclamației"><button type="button" aria-label="Închide">×</button>`;
   el.onclick = () => el.remove(); document.body.appendChild(el);
 }
+const show1 = (k, v) => k === "termen" || k === "dataActiune" ? (fmtD(v) || "gol") : (String(v ?? "").trim() ? `„${String(v).trim().slice(0, 140)}${String(v).trim().length > 140 ? "…" : ""}”` : "gol");
 async function save(){
   capture();
   if (!open || !dirty()) return;
   const base = pick(open.base), schimbari = {}, inainte = {};
-  EDIT.forEach(k => { if (String(open.draft[k]) !== String(base[k])) { schimbari[k] = open.draft[k].trim ? open.draft[k].trim() : open.draft[k]; inainte[k] = base[k]; } });
+  EDIT.forEach(k => { if (!same(open.draft[k], base[k])) { schimbari[k] = typeof open.draft[k] === "string" ? open.draft[k].trim() : open.draft[k]; inainte[k] = base[k]; } });
   if ("termen" in schimbari && !schimbari.termen) { toast("Alege o dată pentru termen."); return; }
   const btn = $("#shSave"); btn.disabled = true; btn.textContent = "Se salvează…";
   try {
-    const res = await post({ action: "modifica", id: open.id, schimbari, inainte });
+    const res = await post({ action: "modifica", id: open.id, schimbari, inainte, nota: String(open.nota || "").trim() });
     if (res && res.ok) {
-      const i = rows.findIndex(x => x.id === open.id); if (i >= 0) rows[i] = res.rand;
-      LS.set("rg_cache", { rows, at: loadedAt });
-      open.base = res.rand; open.draft = pick(res.rand); open.conflict = ""; open.confirm = false;
-      toast("Salvat în tabel"); renderSheet(); renderList();
-    } else if (res && res.error === "conflict") {
-      const i = rows.findIndex(x => x.id === open.id); if (i >= 0) rows[i] = res.rand;
-      open.base = res.rand; open.draft = pick(res.rand);
-      open.conflict = "Cineva a schimbat reclamația între timp, în tabel sau din alt telefon. Ai acum varianta lui; fă din nou modificarea dacă e nevoie.";
-      renderSheet(); renderList();
-    } else if (res && res.error === "cod") { toast("Codul registrului s-a schimbat."); prof = null; LS.set("rg_prof", null); closeSheet(true); show(); }
-    else { toast("Nu s-a salvat: " + ((res && res.error) || "eroare")); renderSheet(); }
-  } catch(e) { toast("Fără semnal. Nu s-a salvat; încearcă din nou."); renderSheet(); }
+      merge(res.rand); toast("Salvat în tabel");
+      closeNow(); if (history.state && history.state.fisa) history.back(); render(); return;
+    }
+    if (res && res.error === "conflict") { // altcineva a schimbat aceleași câmpuri: păstrăm ce a scris omul și îi arătăm ce e acum în tabel
+      merge(res.rand);
+      const acum = pick(res.rand);
+      EDIT.forEach(k => { if (same(open.draft[k], base[k])) open.draft[k] = acum[k]; }); // ce n-a atins omul ia valoarea din tabel
+      open.base = res.rand;
+      open.conflict = `<b>Între timp, altcineva a schimbat în tabel:</b> ${(res.campuri || []).map(k => `${LBL[k] || k} (acum ${esc(show1(k, acum[k]))})`).join("; ")}. <b>Ce ai scris tu e păstrat mai jos.</b> Apasă din nou „Salvează în tabel” ca să rămână varianta ta, sau „Renunță” ca să o iei pe a lui.`;
+      renderSheet(); $("#sheetRoot .sh-body").scrollTop = 0; renderList(); return;
+    }
+    if (res && res.error === "cod") { toast("Codul registrului s-a schimbat."); prof = null; LS.set("rg_prof", null); closeNow(); show(); return; }
+    open.err = res && res.error === "inchidere" ? res.mesaj : "Nu s-a salvat: " + ((res && (res.mesaj || res.error)) || "eroare") + ". Ce ai scris e păstrat.";
+    renderSheet();
+  } catch(e) { open.err = "Fără semnal. Nu s-a salvat; ce ai scris e păstrat, încearcă din nou."; renderSheet(); }
 }
+document.addEventListener("keydown", e => {
+  if (!open) return;
+  if (e.key === "Escape") { e.preventDefault(); $("#shBack").click(); }
+  if ((e.ctrlKey || e.metaKey) && (e.key === "Enter" || e.key.toLowerCase() === "s")) { e.preventDefault(); const s = $("#shSave"); capture(); if (s && !s.disabled) save(); }
+});
 
 /* ---------------------------------------------------------- pornire */
+$("#sDept").innerHTML = `<option value="">— niciunul —</option>` + DEPT.map(d => `<option>${d}</option>`).join("");
 $("#sGo").onclick = async () => {
   const name = $("#sName").value.trim(), code = $("#sCode").value.trim(), err = $("#sErr");
   err.textContent = "";
@@ -439,26 +764,27 @@ $("#sGo").onclick = async () => {
   if (!URL_API) { err.textContent = "Registrul nu e legat la tabel încă."; return; }
   const b = $("#sGo"); b.disabled = true; b.textContent = "Se verifică…";
   try {
-    prof = { name, code };
+    prof = { name, code, dept: $("#sDept").value };
     const r = await post({ action: "lista" });
-    if (r && r.ok) { LS.set("rg_prof", prof); rows = r.randuri || []; loadedAt = Date.now(); LS.set("rg_cache", { rows, at: loadedAt }); show(); }
-    else { prof = null; err.textContent = "Cod greșit. Codul registrului e altul decât cel al echipei."; }
+    if (r && r.ok) { LS.set("rg_prof", prof); setRows(r.randuri); loadedAt = Date.now(); LS.set("rg_cache", { rows, at: loadedAt }); show(); }
+    else { prof = null; err.textContent = r && r.error === "cod" ? "Cod greșit. Codul registrului e altul decât cel al echipei." : "Tabelul n-a răspuns: " + ((r && r.error) || "eroare"); }
   } catch(e) { prof = null; err.textContent = "Fără internet acum. Încearcă din nou când ai semnal."; }
   b.disabled = false; b.textContent = "Deschide registrul";
 };
 $("#me").onclick = () => {
   if (open) return;
-  const box = $("#list");
-  box.insertAdjacentHTML("afterbegin", `<div class="confirm" id="outBox"><span>Ieși din registru pe telefonul ăsta?</span><div class="acts"><button type="button" id="outNo">Nu</button><button type="button" class="go" id="outYes">Ieși</button></div></div>`);
-  $("#outNo").onclick = () => $("#outBox").remove();
-  $("#outYes").onclick = () => { prof = null; LS.set("rg_prof", null); LS.set("rg_cache", null); rows = []; loadedAt = 0; show(); };
+  view = "lista"; show();
+  $("#outAsk").innerHTML = `<div class="confirm" style="margin-bottom:10px"><span>Ieși din registru pe dispozitivul ăsta? (${esc(prof.name)}${prof.dept ? ", " + esc(prof.dept) : ""})</span><div class="acts"><button type="button" id="outNo">Nu</button><button type="button" class="go" id="outYes">Ieși</button></div></div>`;
+  $("#outNo").onclick = () => { $("#outAsk").innerHTML = ""; };
+  $("#outYes").onclick = () => { $("#outAsk").innerHTML = ""; $("#sName").value = prof.name; $("#sDept").value = prof.dept || ""; prof = null; LS.set("rg_prof", null); LS.set("rg_cache", null); setRows([]); loadedAt = 0; show(); };
+  window.scrollTo(0, 0);
 };
 $("#reload").onclick = () => load();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - loadedAt > 30000) load(true); });
 window.addEventListener("online", () => load(true));
-setInterval(() => { if (!document.hidden && !dirty()) load(true); }, 120000);
+setInterval(() => { if (!document.hidden && !open) load(true); }, 120000);
 
-/* ---------------------------------------------------------- pune pe ecran */
+/* ---------------------------------------------------------- pune pe ecran (card sus, doar pe telefon) */
 const UA = navigator.userAgent;
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -466,7 +792,7 @@ const isAndroid = /android/i.test(UA);
 const I_SHARE = `<svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
 let deferred = null;
 function hint(){
-  if (standalone || Date.now() - LS.get("rg_hint_off", 0) < 7 * 864e5) return;
+  if (standalone || Date.now() - LS.get("rg_hint_off", 0) < 14 * 864e5) return;
   let g = null;
   if (isIOS) g = { t: "Pune registrul pe ecranul iPhone-ului", s: [`Apasă ${I_SHARE} <b>Share</b> jos, sau <b>⋯</b> și apoi ${I_SHARE} <b>Share</b>`, "Alege <b>Adaugă pe ecranul principal</b> (Add to Home Screen)", "Apasă <b>Adaugă</b> (Add)"] };
   else if (isAndroid) g = { t: "Pune registrul pe ecranul telefonului", s: ["Apasă <b>⋮</b> sus în dreapta", "Alege <b>Instalează aplicația</b> sau <b>Adaugă pe ecranul de pornire</b>"] };
