@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Registru reclamații Campack</title>
+<meta name="theme-color" content="#18242B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Registru">
+<script src="../config.js"></script>
+<style>
+/* Registru: lista reclamațiilor din Google Sheet (cine rezolvă), cu fișa fiecăreia și modificări scrise înapoi în tabel.
+   Aceleași culori ca aplicația de trimitere; bara de sus e închisă ca să nu le confunzi. */
+:root{
+  --bg:#F3F5F6;--surface:#fff;--sunk:#E9EDEF;--line:#D5DCE0;--fg:#18242B;--muted:#5B6A73;
+  --accent:#1F5F6B;--accent-fg:#fff;--bar:#18242B;--bar-fg:#F3F5F6;--kraft:#A86B2D;--kraft-soft:#F3E6D6;
+  --ok:#2E7D4F;--ok-soft:#DFF1E6;--warn:#A86A00;--warn-soft:#FBEFD5;--bad:#B23A2E;--bad-soft:#F8E0DC;--info-soft:#E1EEF0;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11181C;--surface:#18222A;--sunk:#1F2B33;--line:#2E3C45;--fg:#E4EAED;--muted:#93A3AC;
+  --accent:#5FB3C0;--accent-fg:#0C1A1E;--bar:#0B1013;--bar-fg:#E4EAED;--kraft:#D9A066;--kraft-soft:#3A2C1D;
+  --ok:#6CC892;--ok-soft:#1C3527;--warn:#E6B04F;--warn-soft:#3A2F17;--bad:#EE7F72;--bad-soft:#3E2220;--info-soft:#1C3036;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181C;--surface:#18222A;--sunk:#1F2B33;--line:#2E3C45;--fg:#E4EAED;--muted:#93A3AC;
+  --accent:#5FB3C0;--accent-fg:#0C1A1E;--bar:#0B1013;--bar-fg:#E4EAED;--kraft:#D9A066;--kraft-soft:#3A2C1D;
+  --ok:#6CC892;--ok-soft:#1C3527;--warn:#E6B04F;--warn-soft:#3A2F17;--bad:#EE7F72;--bad-soft:#3E2220;--info-soft:#1C3036;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--f)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:10;background:var(--bar);color:var(--bar-fg);border-bottom:3px solid var(--kraft);
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.bar .r{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--kraft)}
+.bar h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.bar .acts{display:flex;gap:8px;align-items:center;min-width:0}
+.chipbtn{border:1px solid color-mix(in srgb,var(--bar-fg) 40%,transparent);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap;max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+.chipbtn.icon{width:36px;height:36px;padding:0;display:grid;place-items:center}
+.chipbtn.icon svg{width:18px;height:18px}
+.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+main{max-width:900px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
+.f label{font-size:13px;font-weight:600;color:var(--muted)}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:11px 12px;font-size:16px;min-height:46px}
+.f textarea{min-height:110px;resize:vertical}
+.f input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;text-align:left}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-size:17px;font-weight:700}
+.btn:disabled{opacity:.45}
+.btn.ghost{background:var(--surface);color:var(--accent);border:1.5px solid var(--line);font-weight:600}
+.note{border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.note.warn{background:var(--warn-soft)}
+.note.bad{background:var(--bad-soft)}
+.small{font-size:13px;color:var(--muted)}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:4px 0 0}
+
+/* sumar + filtre */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:1px;min-width:0}
+.kpi b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.late b{color:var(--bad)}
+.kpi[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.filters input,.filters select{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:15px;min-height:44px}
+.filters .q{grid-column:1/-1}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr 1fr}.filters .full{grid-column:1/-1}}
+.meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:2px 2px 8px}
+
+/* lista */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;border-left:4px solid var(--line)}
+.row.late{border-left-color:var(--bad)}
+.row.hi{border-left-color:var(--kraft)}
+.row.closed{opacity:.7}
+.row .r1{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.nr{font:600 13.5px var(--mono)}
+.client{font-weight:700;font-size:16px}
+.desc{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r3{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted)}
+.r3 .late{color:var(--bad);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-inregistrata{background:var(--info-soft);color:var(--accent)}
+.s-analiza,.s-solutie{background:var(--warn-soft);color:var(--warn)}
+.s-rezolvata{background:var(--ok-soft);color:var(--ok)}
+.s-respinsa{background:var(--sunk);color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:32px 12px}
+
+/* fișa */
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+.sh-head{background:var(--surface);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.sh-head .in{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:flex-start}
+.back{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;line-height:1;display:grid;place-items:center}
+.sh-head h2{margin:2px 0 4px;font-size:20px;line-height:1.2}
+.sh-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sh-body .in{max-width:760px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.sec h3{margin:0 0 10px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.stari{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.stari button{min-height:42px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:14.5px;font-weight:500}
+.stari button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:380px){.two{grid-template-columns:1fr}}
+dl.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:7px 12px;margin:0;font-size:15px}
+dl.kv dt{color:var(--muted);font-size:13.5px}
+dl.kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+dl.kv a{color:var(--accent)}
+@media (max-width:420px){dl.kv{grid-template-columns:1fr;gap:1px}dl.kv dd{margin-bottom:7px}}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{aspect-ratio:1;border-radius:10px;background:var(--sunk);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px;border:0;padding:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:31;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.savebar .in{max-width:760px;margin:0 auto;display:flex;gap:10px}
+.savebar .btn{flex:1}
+.savebar .btn.ghost{flex:0 0 auto;width:auto;padding:0 18px}
+.confirm{background:var(--warn-soft);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:14.5px}
+.confirm .acts{display:flex;gap:8px}
+.confirm button{min-height:40px;border-radius:10px;padding:0 14px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.confirm button.go{background:var(--bad);border-color:var(--bad);color:#fff}
+.lb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px}
+.lb img{max-width:100%;max-height:100%;border-radius:8px}
+.lb button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+.install{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;max-width:616px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:14px;padding:14px 44px 14px 16px;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.install ol{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.install .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:inherit;font-size:22px}
+.install .go{margin-top:10px;border:0;border-radius:10px;background:var(--bg);color:var(--fg);padding:10px 14px;font-weight:700}
+.share{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){.spin svg{animation:none}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="r">
+    <div><div class="eyebrow">Campack · Registru</div><h1>Reclamații</h1></div>
+    <div class="acts">
+      <button class="chipbtn icon" id="reload" type="button" aria-label="Reîncarcă din tabel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+      <button class="chipbtn" id="me" type="button" hidden></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="vSetup" hidden>
+    <div id="cfgNote" class="note bad" hidden>Registrul nu e legat la tabelul Google (lipsește adresa din config.js).</div>
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:18px">Registrul reclamațiilor</h2>
+      <p class="small" style="margin:0 0 14px">Pentru cei care rezolvă reclamațiile. Vezi toate reclamațiile din tabel și le poți schimba starea, responsabilul, termenul și notele.</p>
+      <div class="f"><label for="sName">Numele tău</label><input id="sName" autocomplete="name" placeholder="ex. Camelia"></div>
+      <div class="f"><label for="sCode">Codul registrului</label><input id="sCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <p class="err" id="sErr"></p>
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn" id="sGo" type="button">Deschide registrul</button>
+  </section>
+
+  <section id="vList" hidden>
+    <div id="netNote" class="note warn" hidden></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="filters">
+      <input class="q" id="q" type="search" placeholder="Caută client, nr., produs, comandă…" aria-label="Caută">
+      <select id="fStare" aria-label="Stare"></select>
+      <select id="fTip" aria-label="Tip"></select>
+      <select id="fResp" class="full" aria-label="Responsabil"></select>
+    </div>
+    <div class="meta"><span class="small" id="count"></span><span class="small" id="updated"></span></div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<div id="sheetRoot"></div>
+<div class="install" id="install" hidden></div>
+
+<script>
+(() => {
+"use strict";
+const URL_API = (window.RECLAMATII_URL || "").trim();
+const STARI = ["Înregistrată", "În analiză", "Soluție propusă", "Rezolvată", "Respinsă"];
+const INCHISE = ["Rezolvată", "Respinsă"];
+const TIPURI = ["Calitate produs", "Livrare", "Facturare", "Servicii / comunicare"];
+const S_CLS = { "Înregistrată": "s-inregistrata", "În analiză": "s-analiza", "Soluție propusă": "s-solutie", "Rezolvată": "s-rezolvata", "Respinsă": "s-respinsa" };
+const EDIT = ["stare", "responsabil", "termen", "solutie"];
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+};
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtD = iso => iso ? new Date(String(iso).slice(0,10) + "T12:00:00").toLocaleDateString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+const daysLeft = iso => Math.round((new Date(iso + "T12:00:00") - new Date(today() + "T12:00:00")) / 864e5);
+const isClosed = r => INCHISE.includes(r.stare);
+const isLate = r => !isClosed(r) && r.termen && daysLeft(r.termen) < 0;
+
+let prof = LS.get("rg_prof", null);              // {name, code}
+let cache = LS.get("rg_cache", null);            // {rows, at}
+let rows = cache ? cache.rows : [];
+let loadedAt = cache ? cache.at : 0;
+let kpi = "deschise", loading = false;
+let open = null;                                  // {id, base, draft, confirm}
+const photoCache = {};
+
+function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+async function post(body){
+  const r = await fetch(URL_API, { method: "POST", body: JSON.stringify(Object.assign({ code: prof && prof.code, user: prof && prof.name }, body)) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+/* ---------------------------------------------------------- încărcare */
+async function load(quiet){
+  if (!prof || loading) return;
+  loading = true; $("#reload").classList.add("spin");
+  try {
+    const r = await post({ action: "lista" });
+    if (r && r.ok) {
+      rows = r.randuri || []; loadedAt = Date.now();
+      LS.set("rg_cache", { rows, at: loadedAt });
+      $("#netNote").hidden = true;
+      if (open) { const fresh = rows.find(x => x.id === open.id); if (fresh && !dirty()) { open.base = fresh; open.draft = pick(fresh); renderSheet(); } }
+    } else if (r && r.error === "cod") {
+      prof = null; LS.set("rg_prof", null); show(); $("#sErr").textContent = "Codul registrului s-a schimbat. Cere-l pe cel nou.";
+    } else if (!quiet) toast("Tabelul n-a răspuns: " + ((r && r.error) || "eroare"));
+  } catch(e) {
+    const n = $("#netNote"); n.hidden = false;
+    n.textContent = loadedAt ? `Fără legătură cu tabelul. Vezi lista de la ${new Date(loadedAt).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}; modificările nu se pot salva acum.` : "Fără legătură cu tabelul. Încearcă din nou când ai semnal.";
+  }
+  loading = false; $("#reload").classList.remove("spin");
+  renderList();
+}
+
+/* ---------------------------------------------------------- lista */
+function show(){
+  const ready = !!prof;
+  $("#vSetup").hidden = ready; $("#vList").hidden = !ready;
+  $("#me").hidden = !ready; $("#reload").hidden = !ready;
+  if (ready) { $("#me").textContent = prof.name; renderList(); }
+}
+function fillSelect(sel, opts, cur){
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  sel.value = opts.some(o => o[0] === cur) ? cur : opts[0][0];
+}
+function people(){
+  const s = new Set(); rows.forEach(r => { if (r.responsabil) s.add(r.responsabil); });
+  return [...s].sort((a, b) => a.localeCompare(b, "ro"));
+}
+function renderFilters(){
+  fillSelect($("#fStare"), [["deschise", "Deschise"], ...STARI.map(s => [s, s]), ["toate", "Toate stările"]], $("#fStare").value || "deschise");
+  fillSelect($("#fTip"), [["", "Toate tipurile"], ...TIPURI.map(s => [s, s])], $("#fTip").value);
+  fillSelect($("#fResp"), [["", "Toți responsabilii"], ["__me", "Ale mele"], ["__none", "Nealocate"], ...people().map(p => [p, p])], $("#fResp").value);
+}
+function mine(r){ return prof && r.responsabil && r.responsabil.trim().toLowerCase() === prof.name.trim().toLowerCase(); }
+function filtered(){
+  const q = $("#q").value.trim().toLowerCase(), st = $("#fStare").value, tip = $("#fTip").value, resp = $("#fResp").value;
+  let out = rows.filter(r => {
+    if (kpi === "late" && !isLate(r)) return false;
+    if (kpi === "mine" && !(mine(r) && !isClosed(r))) return false;
+    if (kpi === "deschise" || kpi === "toate") {
+      if (st === "deschise" && isClosed(r)) return false;
+      if (STARI.includes(st) && r.stare !== st) return false;
+    }
+    if (kpi === "inchise" && !isClosed(r)) return false;
+    if (tip && r.tip !== tip) return false;
+    if (resp === "__me" && !mine(r)) return false;
+    if (resp === "__none" && r.responsabil) return false;
+    if (resp && resp[0] !== "_" && r.responsabil !== resp) return false;
+    if (q && ![r.nr, r.client, r.contact, r.produs, r.comanda, r.descriere, r.responsabil].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  out.sort((a, b) => (isClosed(a) - isClosed(b)) ||
+    (isClosed(a) ? String(b.dataInchidere).localeCompare(String(a.dataInchidere)) : String(a.termen || "9").localeCompare(String(b.termen || "9"))));
+  return out;
+}
+function termenTxt(r){
+  if (isClosed(r)) return r.dataInchidere ? `închisă ${fmtD(r.dataInchidere)}` : "închisă";
+  if (!r.termen) return "";
+  const d = daysLeft(r.termen);
+  if (d < 0) return `<span class="late">termen depășit cu ${-d} ${-d === 1 ? "zi" : "zile"}</span>`;
+  if (d === 0) return `<span class="late">termen azi</span>`;
+  return `termen în ${d} ${d === 1 ? "zi" : "zile"}`;
+}
+function renderList(){
+  if (!prof) return;
+  renderFilters();
+  const open_ = rows.filter(r => !isClosed(r));
+  const k = [["deschise", open_.length, "Deschise"], ["late", rows.filter(isLate).length, "Termen depășit"],
+             ["mine", open_.filter(mine).length, "Ale mele"], ["inchise", rows.length - open_.length, "Închise"]];
+  $("#kpis").innerHTML = k.map(([id, n, l]) => `<button type="button" class="kpi ${id === "late" && n ? "late" : ""}" data-k="${id}" aria-pressed="${kpi === id}"><b>${loadedAt ? n : "–"}</b><span>${l}</span></button>`).join("");
+  $("#kpis").querySelectorAll(".kpi").forEach(b => b.onclick = () => { kpi = kpi === b.dataset.k && kpi !== "deschise" ? "deschise" : b.dataset.k; if (kpi === "inchise") $("#fStare").value = "toate"; else if ($("#fStare").value === "toate" && kpi === "deschise") $("#fStare").value = "deschise"; renderList(); });
+  const list = filtered();
+  $("#count").textContent = loadedAt ? `${list.length} ${list.length === 1 ? "reclamație" : "reclamații"}` : "";
+  $("#updated").textContent = loadedAt ? `actualizat ${new Date(loadedAt).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}` : "";
+  const box = $("#list");
+  if (!loadedAt) { box.innerHTML = `<div class="card empty">Se încarcă reclamațiile din tabel…</div>`; return; }
+  if (!rows.length) { box.innerHTML = `<div class="card empty">Nicio reclamație în tabel încă. Cele trimise din aplicația de pe telefon apar aici.</div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="card empty">Nimic pentru filtrele alese.</div>`; return; }
+  box.innerHTML = list.map(r => `<button type="button" class="row ${isLate(r) ? "late" : ""} ${!isClosed(r) && r.prioritate === "Ridicată" ? "hi" : ""} ${isClosed(r) ? "closed" : ""}" data-id="${esc(r.id)}">
+    <div class="r1"><span class="nr">${esc(r.nr)}</span><span class="pill ${S_CLS[r.stare] || "s-inregistrata"}">${esc(r.stare || "Înregistrată")}</span></div>
+    <div class="client">${esc(r.client)}</div>
+    ${r.descriere ? `<div class="desc">${esc(r.descriere)}</div>` : ""}
+    <div class="r3"><span class="tag">${esc(r.tip || "fără tip")}</span><span>${termenTxt(r)}</span><span>${r.responsabil ? esc(r.responsabil) : "nealocată"}</span>${!isClosed(r) && r.prioritate === "Ridicată" ? "<span>prioritate ridicată</span>" : ""}</div>
+  </button>`).join("");
+  box.querySelectorAll(".row").forEach(b => b.onclick = () => openSheet(b.dataset.id));
+}
+["q", "fStare", "fTip", "fResp"].forEach(id => $("#" + id).addEventListener("input", () => { if (id === "fStare" && kpi !== "late" && kpi !== "mine") kpi = $("#fStare").value === "deschise" ? "deschise" : "toate"; renderList(); }));
+
+/* ---------------------------------------------------------- fișa */
+const pick = r => ({ stare: r.stare || "Înregistrată", responsabil: r.responsabil || "", termen: r.termen || "", solutie: r.solutie || "" });
+function dirty(){ return open && EDIT.some(k => String(open.draft[k]) !== String(pick(open.base)[k])); }
+function openSheet(id){
+  const r = rows.find(x => x.id === id); if (!r) return;
+  open = { id, base: r, draft: pick(r), confirm: false };
+  history.pushState({ fisa: id }, ""); renderSheet();
+}
+function closeSheet(force){
+  if (!open) return;
+  if (!force && dirty()) { open.confirm = true; renderSheet(); return; }
+  open = null; $("#sheetRoot").innerHTML = ""; document.body.style.overflow = "";
+}
+window.addEventListener("popstate", () => { if (open) { if (dirty()) { history.pushState({ fisa: open.id }, ""); open.confirm = true; renderSheet(); } else closeSheet(true); } });
+function capture(){
+  if (!open) return;
+  const g = id => { const el = document.getElementById(id); return el ? el.value : undefined; };
+  ["responsabil", "termen", "solutie"].forEach(k => { const v = g("e_" + k); if (v !== undefined) open.draft[k] = v; });
+}
+function kv(pairs){ return `<dl class="kv">${pairs.filter(p => p[1]).map(([k, v, raw]) => `<dt>${esc(k)}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`; }
+function renderSheet(){
+  const root = $("#sheetRoot");
+  if (!open) { root.innerHTML = ""; return; }
+  const scroll = root.querySelector(".sh-body") ? root.querySelector(".sh-body").scrollTop : 0;
+  const r = open.base, d = open.draft, ch = dirty();
+  const tel = r.telefon ? `<a href="tel:${esc(String(r.telefon).replace(/\s+/g, ""))}">${esc(r.telefon)}</a>` : "";
+  const mail = r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : "";
+  const ppl = [...new Set([prof.name, ...people()])].filter(Boolean);
+  root.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Fișa reclamației ${esc(r.nr)}">
+    <div class="sh-head"><div class="in">
+      <button class="back" id="shBack" type="button" aria-label="Înapoi la listă">←</button>
+      <div style="min-width:0">
+        <div class="nr">${esc(r.nr)} · primită ${fmtD(r.dataPrimire)}</div>
+        <h2>${esc(r.client)}</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill ${S_CLS[r.stare] || "s-inregistrata"}">${esc(r.stare)}</span><span class="tag">${esc(r.tip || "fără tip")}</span><span class="small">${termenTxt(r)}</span></div>
+      </div>
+    </div></div>
+    <div class="sh-body"><div class="in">
+      ${open.confirm ? `<div class="confirm"><span>Ai modificări nesalvate.</span><div class="acts"><button type="button" id="cfKeep">Rămân</button><button type="button" class="go" id="cfDrop">Renunț la ele</button></div></div>` : ""}
+      ${open.conflict ? `<div class="note warn">${esc(open.conflict)}</div>` : ""}
+      <div class="card sec">
+        <h3>Ce faci cu ea</h3>
+        <div class="stari" role="group" aria-label="Stare">${STARI.map(s => `<button type="button" data-st="${esc(s)}" aria-pressed="${d.stare === s}">${esc(s)}</button>`).join("")}</div>
+        <div class="two">
+          <div class="f"><label for="e_responsabil">Responsabil</label><input id="e_responsabil" list="ppl" value="${esc(d.responsabil)}" placeholder="nealocată" autocomplete="off"><datalist id="ppl">${ppl.map(p => `<option value="${esc(p)}">`).join("")}</datalist></div>
+          <div class="f"><label for="e_termen">Termen de răspuns</label><input id="e_termen" type="date" value="${esc(d.termen)}"></div>
+        </div>
+        <div class="f" style="margin-bottom:0"><label for="e_solutie">Soluție / note</label><textarea id="e_solutie" placeholder="Ce s-a verificat, ce s-a promis clientului, nr. notei de credit…">${esc(d.solutie)}</textarea></div>
+      </div>
+      <div class="card sec">
+        <h3>Reclamația</h3>
+        ${kv([["Ce s-a întâmplat", r.descriere], ["Ce cere clientul", r.solicitare], ["Prioritate", r.prioritate], ["Comandă / factură", r.comanda], ["Produs", r.produs], ["Cantitate", r.cantitate], ["Primită prin", r.canal]])}
+      </div>
+      ${r.poze && r.poze.length ? `<div class="card sec"><h3>Poze</h3><div class="photos">${r.poze.map((u, i) => `<button type="button" class="ph" data-ph="${i}" aria-label="Poza ${i + 1}">${photoCache[u] ? `<img src="${photoCache[u]}" alt="">` : "se încarcă…"}</button>`).join("")}</div></div>` : ""}
+      <div class="card sec">
+        <h3>Client</h3>
+        ${kv([["Firmă", r.client], ["Persoană de contact", r.contact], ["Telefon", tel, true], ["Email", mail, true]])}
+      </div>
+      <div class="card sec">
+        <h3>Istoric</h3>
+        ${kv([["Înregistrată de", r.inregistrataDe], ["Primită în aplicație", r.primitaApp ? new Date(r.primitaApp).toLocaleString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""], ["Închisă", r.dataInchidere ? fmtD(r.dataInchidere) : ""], ["Ultima modificare", r.modificat]])}
+      </div>
+    </div></div>
+    <div class="savebar"><div class="in">
+      <button class="btn ghost" id="shCancel" type="button">${ch ? "Renunță" : "Înapoi"}</button>
+      <button class="btn" id="shSave" type="button" ${ch ? "" : "disabled"}>${ch ? "Salvează în tabel" : "Nicio modificare"}</button>
+    </div></div>
+  </div>`;
+  document.body.style.overflow = "hidden";
+  root.querySelector(".sh-body").scrollTop = scroll;
+  $("#shBack").onclick = () => { capture(); if (dirty()) { open.confirm = true; renderSheet(); } else history.back(); };
+  $("#shCancel").onclick = () => { if (dirty()) { open.draft = pick(open.base); open.confirm = false; renderSheet(); } else { history.back(); } };
+  $("#shSave").onclick = save;
+  root.querySelectorAll(".stari button").forEach(b => b.onclick = () => { capture(); open.draft.stare = b.dataset.st; renderSheet(); });
+  ["e_responsabil", "e_termen", "e_solutie"].forEach(id => $("#" + id).addEventListener("input", () => { capture(); const s = $("#shSave"), c = dirty(); s.disabled = !c; s.textContent = c ? "Salvează în tabel" : "Nicio modificare"; $("#shCancel").textContent = c ? "Renunță" : "Înapoi"; }));
+  const k = $("#cfKeep"); if (k) k.onclick = () => { open.confirm = false; renderSheet(); };
+  const dr = $("#cfDrop"); if (dr) dr.onclick = () => { open = null; root.innerHTML = ""; document.body.style.overflow = ""; if (history.state && history.state.fisa) history.back(); };
+  root.querySelectorAll("[data-ph]").forEach(b => b.onclick = () => { const u = r.poze[+b.dataset.ph]; if (photoCache[u]) lightbox(photoCache[u]); });
+  loadPhotos(r);
+}
+async function loadPhotos(r){
+  for (const u of (r.poze || [])) {
+    if (photoCache[u]) continue;
+    photoCache[u] = "";
+    try { const p = await post({ action: "poza", url: u }); if (p && p.ok) { photoCache[u] = `data:${p.tip};base64,${p.date}`; if (open && open.id === r.id) renderSheet(); } else delete photoCache[u]; }
+    catch(e) { delete photoCache[u]; }
+  }
+}
+function lightbox(src){
+  const el = document.createElement("div"); el.className = "lb";
+  el.innerHTML = `<img src="${src}" alt="Poza reclamației"><button type="button" aria-label="Închide">×</button>`;
+  el.onclick = () => el.remove(); document.body.appendChild(el);
+}
+async function save(){
+  capture();
+  if (!open || !dirty()) return;
+  const base = pick(open.base), schimbari = {}, inainte = {};
+  EDIT.forEach(k => { if (String(open.draft[k]) !== String(base[k])) { schimbari[k] = open.draft[k].trim ? open.draft[k].trim() : open.draft[k]; inainte[k] = base[k]; } });
+  if ("termen" in schimbari && !schimbari.termen) { toast("Alege o dată pentru termen."); return; }
+  const btn = $("#shSave"); btn.disabled = true; btn.textContent = "Se salvează…";
+  try {
+    const res = await post({ action: "modifica", id: open.id, schimbari, inainte });
+    if (res && res.ok) {
+      const i = rows.findIndex(x => x.id === open.id); if (i >= 0) rows[i] = res.rand;
+      LS.set("rg_cache", { rows, at: loadedAt });
+      open.base = res.rand; open.draft = pick(res.rand); open.conflict = ""; open.confirm = false;
+      toast("Salvat în tabel"); renderSheet(); renderList();
+    } else if (res && res.error === "conflict") {
+      const i = rows.findIndex(x => x.id === open.id); if (i >= 0) rows[i] = res.rand;
+      open.base = res.rand; open.draft = pick(res.rand);
+      open.conflict = "Cineva a schimbat reclamația între timp, în tabel sau din alt telefon. Ai acum varianta lui; fă din nou modificarea dacă e nevoie.";
+      renderSheet(); renderList();
+    } else if (res && res.error === "cod") { toast("Codul registrului s-a schimbat."); prof = null; LS.set("rg_prof", null); closeSheet(true); show(); }
+    else { toast("Nu s-a salvat: " + ((res && res.error) || "eroare")); renderSheet(); }
+  } catch(e) { toast("Fără semnal. Nu s-a salvat; încearcă din nou."); renderSheet(); }
+}
+
+/* ---------------------------------------------------------- pornire */
+$("#sGo").onclick = async () => {
+  const name = $("#sName").value.trim(), code = $("#sCode").value.trim(), err = $("#sErr");
+  err.textContent = "";
+  if (!name || !code) { err.textContent = "Completează numele și codul."; return; }
+  if (!URL_API) { err.textContent = "Registrul nu e legat la tabel încă."; return; }
+  const b = $("#sGo"); b.disabled = true; b.textContent = "Se verifică…";
+  try {
+    prof = { name, code };
+    const r = await post({ action: "lista" });
+    if (r && r.ok) { LS.set("rg_prof", prof); rows = r.randuri || []; loadedAt = Date.now(); LS.set("rg_cache", { rows, at: loadedAt }); show(); }
+    else { prof = null; err.textContent = "Cod greșit. Codul registrului e altul decât cel al echipei."; }
+  } catch(e) { prof = null; err.textContent = "Fără internet acum. Încearcă din nou când ai semnal."; }
+  b.disabled = false; b.textContent = "Deschide registrul";
+};
+$("#me").onclick = () => {
+  if (open) return;
+  const box = $("#list");
+  box.insertAdjacentHTML("afterbegin", `<div class="confirm" id="outBox"><span>Ieși din registru pe telefonul ăsta?</span><div class="acts"><button type="button" id="outNo">Nu</button><button type="button" class="go" id="outYes">Ieși</button></div></div>`);
+  $("#outNo").onclick = () => $("#outBox").remove();
+  $("#outYes").onclick = () => { prof = null; LS.set("rg_prof", null); LS.set("rg_cache", null); rows = []; loadedAt = 0; show(); };
+};
+$("#reload").onclick = () => load();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - loadedAt > 30000) load(true); });
+window.addEventListener("online", () => load(true));
+setInterval(() => { if (!document.hidden && !dirty()) load(true); }, 120000);
+
+/* ---------------------------------------------------------- pune pe ecran */
+const UA = navigator.userAgent;
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /android/i.test(UA);
+const I_SHARE = `<svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+let deferred = null;
+function hint(){
+  if (standalone || Date.now() - LS.get("rg_hint_off", 0) < 7 * 864e5) return;
+  let g = null;
+  if (isIOS) g = { t: "Pune registrul pe ecranul iPhone-ului", s: [`Apasă ${I_SHARE} <b>Share</b> jos, sau <b>⋯</b> și apoi ${I_SHARE} <b>Share</b>`, "Alege <b>Adaugă pe ecranul principal</b> (Add to Home Screen)", "Apasă <b>Adaugă</b> (Add)"] };
+  else if (isAndroid) g = { t: "Pune registrul pe ecranul telefonului", s: ["Apasă <b>⋮</b> sus în dreapta", "Alege <b>Instalează aplicația</b> sau <b>Adaugă pe ecranul de pornire</b>"] };
+  if (!g) return;
+  const el = $("#install");
+  el.innerHTML = `<b>${g.t}</b><ol>${g.s.map(x => `<li>${x}</li>`).join("")}</ol>` + (deferred ? `<button class="go" type="button">Instalează acum</button>` : "") + `<button class="x" type="button" aria-label="Închide">×</button>`;
+  el.hidden = false;
+  el.querySelector(".x").onclick = () => { el.hidden = true; LS.set("rg_hint_off", Date.now()); };
+  const go = el.querySelector(".go"); if (go) go.onclick = () => { el.hidden = true; if (deferred) { deferred.prompt(); deferred = null; } };
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; hint(); });
+
+$("#cfgNote").hidden = !!URL_API;
+show();
+if (prof) load(true);
+setTimeout(hint, 1500);
+})();
+</script>
+</body>
+</html>
