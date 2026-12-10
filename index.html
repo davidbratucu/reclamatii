@@ -225,14 +225,22 @@ dl.kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
   <!-- first run -->
   <section id="vSetup" hidden>
     <div id="cfgNote" class="note bad" hidden>Aplicația nu e încă legată la tabelul Google. Cine a instalat-o trebuie să completeze adresa în <b>config.js</b>.</div>
-    <div class="card">
+    <div class="card" id="sCard">
       <h2>Bun venit</h2>
-      <p class="hint" style="margin-bottom:14px">O singură dată pe telefonul ăsta: numele tău și codul echipei, primit de la responsabilul cu reclamațiile.</p>
+      <p class="hint" id="sIntro" style="margin-bottom:14px">Scrie-ți numele. Dacă ai deja cont, îți cerem parola. Dacă nu, îți facem unul acum.</p>
       <div class="f"><label for="sName">Numele tău <span class="req">*</span></label><input id="sName" autocomplete="name" placeholder="ex. Andrei Popescu"></div>
-      <div class="f"><label for="sCode">Codul echipei <span class="req">*</span></label><input id="sCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="f" id="sPassF" hidden><label for="sPass">Parola ta</label><input id="sPass" type="password" inputmode="numeric" autocomplete="off"></div>
+      <div class="f" id="sCodeF" hidden><label for="sCode">Codul echipei</label><input id="sCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <p class="hint" id="sErr" style="color:var(--bad)"></p>
     </div>
+    <div class="card" id="sNewCard" hidden style="margin-top:12px">
+      <h2 style="margin:0 0 8px;font-size:18px">Cont creat</h2>
+      <p style="margin:0 0 10px">Ești <b id="nPers"></b>. Parola ta:</p>
+      <p id="nPass" style="font:700 36px var(--f);letter-spacing:.1em;margin:0 0 10px"></p>
+      <p class="hint small" style="margin:0">Ține-o minte. O ceri când intri de pe alt telefon sau calculator. O poți schimba oricând apăsând pe numele tău, sus.</p>
+    </div>
     <button class="btn" id="sGo" type="button">Continuă</button>
+    <button class="btn ghost" id="sBack" type="button" hidden>Alt nume</button>
     <button class="howto" type="button" data-howto>Cum pun aplicația pe ecranul telefonului?</button>
   </section>
 
@@ -473,7 +481,7 @@ async function refreshStatus(){
   if (!prof || !URL_API || navigator.onLine === false) return;
   const ids = sent.filter(x => x.nr).map(x => x.id);
   try {
-    const r = await post({ action: "stare", ids, user: prof.name, code: prof.code }, 15000);
+    const r = await post({ action: "stare", ids, cont: prof.nr, token: prof.token }, 15000);
     if (!r || !r.ok || !r.stari) return;
     const have = {}; sent.forEach(x => { have[x.id] = x; });
     for (const id in r.stari) {
@@ -555,6 +563,8 @@ async function post(body, ms){
     if (body.ping) return { ok: true };
     if (body.action === "stare") return { ok: true, stari: {} };
     if (body.action === "clienti") return { ok: true, clienti: [] };
+    if (body.action === "cont") return { ok: true, exista: false, nume: body.nume };
+    if (body.action === "creeaza" || body.action === "intra") return { ok: true, nr: 1, persoana: "Persoana 1", nume: body.nume, parola: "1234", token: "demo" };
     const n = sent.filter(x => x.nr).length + 1, t = new Date(Date.now() + 15 * 864e5);
     return { ok: true, nr: "REC-" + new Date().getFullYear() + "-" + String(n).padStart(4, "0"), termen: t.toLocaleDateString("ro-RO") };
   }
@@ -570,14 +580,14 @@ async function sendOne(x){
   try {
     let poze = x.payload.poze || [];
     if (x.pozeIn === "idb") { try { poze = (await DB.get(x.id)) || []; } catch(e) { poze = []; } if (!poze.length && x.nPoze) x.lostPhotos = true; }
-    const res = await post(Object.assign({}, x.payload, { poze, id: x.id, code: prof.code, user: prof.name }), poze.length ? 45000 : 10000);
+    const res = await post(Object.assign({}, x.payload, { poze, id: x.id, cont: prof.nr, token: prof.token, user: prof.name }), poze.length ? 45000 : 10000);
     if (res && res.ok) {
       x.nr = res.nr; x.termen = res.termen; x.err = null; x.stare = x.stare || "Înregistrată";
       const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(res.termen || ""); if (m) x.termenFoaie = `${m[3]}-${m[2]}-${m[1]}`;
       x.seen = { stare: x.stare, solutie: "" };
       delete x.payload; if (x.pozeIn === "idb") DB.del(x.id).catch(() => {}); delete x.pozeIn;
     }
-    else if (res && res.error === "cod") x.err = "codul echipei nu mai e valabil";
+    else if (res && res.error === "cod") x.err = "intră din nou în cont (apasă pe numele tău, sus)";
     else x.err = (res && res.error) || "eroare la tabel";
   } catch(e) { /* fără semnal sau semnal prea slab: rămâne în așteptare */ }
   delete x.sending;
@@ -594,7 +604,7 @@ async function flush(loud){
 }
 async function loadClienti(){
   if (!prof || !URL_API || navigator.onLine === false) return;
-  try { const r = await post({ action: "clienti", code: prof.code }); if (r && r.ok) { clienti = r.clienti || []; LS.set("rc_clienti", clienti); fillClienti(); } } catch(e) {}
+  try { const r = await post({ action: "clienti", cont: prof.nr, token: prof.token }); if (r && r.ok) { clienti = r.clienti || []; LS.set("rc_clienti", clienti); fillClienti(); } } catch(e) {}
 }
 function fillClienti(){
   $("#clientList").innerHTML = clienti.slice(0, 300).map(c => `<option value="${esc(c.client)}">`).join("");
@@ -718,26 +728,84 @@ $("#send").onclick = async () => {
 };
 
 /* ---------- setup ---------- */
+const PROF_KEY = "rc_prof";
+/* ---------- cont: nume + parolă (foaia „Conturi”) ---------- */
+const APP = "echipa", INTRO = "Scrie-ți numele. Dacă ai deja cont, îți cerem parola. Dacă nu, îți facem unul acum.";
+let sStep = "name", sPending = null;
+const sLabel = () => ({ name: "Continuă", pass: "Intră", upgrade: "Intră", new: "Creează contul", done: "Am notat, intru" })[sStep];
+function sSet(step, msg){
+  sStep = step;
+  $("#sPassF").hidden = step !== "pass" && step !== "upgrade";
+  $("#sCodeF").hidden = step !== "new" && step !== "upgrade";
+  $("#sNewCard").hidden = step !== "done"; $("#sCard").hidden = step === "done";
+  $("#sBack").hidden = step === "name" || step === "done";
+  $("#sName").readOnly = step !== "name";
+  $("#sIntro").textContent = msg || INTRO;
+  $("#sGo").textContent = sLabel(); $("#sErr").textContent = "";
+  if (step === "name") { $("#sPass").value = ""; $("#sCode").value = ""; }
+}
+const sErrText = r => ({ cod: "Cod greșit. Verifică-l cu responsabilul.", parola: "Parolă greșită." + (r.ramase != null ? " Mai ai " + r.ramase + (r.ramase === 1 ? " încercare." : " încercări.") : ""),
+  blocat: "Prea multe încercări greșite. Mai încearcă peste 5 minute.", exista: "Există deja un cont cu numele ăsta. Apasă „Alt nume” și intră cu parola lui.",
+  plin: "Nu mai sunt conturi libere. Anunță-l pe cel care se ocupă de aplicație.", cont: "Nu există cont cu numele ăsta.", nume: "Scrie-ți numele.",
+  format: "Parola nouă trebuie să aibă între 4 și 8 cifre." })[r && r.error] || ("Tabelul n-a răspuns: " + ((r && r.error) || "eroare"));
+const sProf = r => ({ name: r.nume, nr: r.nr, token: r.token });
+$("#sBack").onclick = () => sSet("name");
 $("#sGo").onclick = async () => {
-  const name = $("#sName").value.trim(), code = $("#sCode").value.trim(), err = $("#sErr");
-  err.textContent = "";
-  if (!name || !code) { err.textContent = "Completează numele și codul."; return; }
+  const err = $("#sErr"), b = $("#sGo"), name = $("#sName").value.trim(); err.textContent = "";
+  if (sStep === "done") { const p = sPending; sPending = null; sSet("name"); sEnter(p); return; }
+  if (name.length < 2) { err.textContent = "Scrie-ți numele."; return; }
   if (!URL_API) { err.textContent = "Aplicația nu e legată la tabel încă."; return; }
-  const b = $("#sGo"); b.disabled = true; b.textContent = "Se verifică…";
-  const enter = () => { prof = { name, code }; LS.set("rc_prof", prof); sent.forEach(x => { if (!x.nr) x.err = null; }); saveSent(); show("new"); flush(); refreshStatus(); loadClienti(); };
+  b.disabled = true; b.textContent = "Se verifică…";
   try {
-    const r = await post({ ping: true, code }, 12000);
-    if (r && r.ok) enter();
-    else err.textContent = "Cod greșit. Verifică-l cu responsabilul.";
-  } catch(e) { enter(); toast("Fără internet acum: am ținut minte numele și codul. Codul se verifică la prima trimitere.", 6000); }
-  b.disabled = false; b.textContent = "Continuă";
+    if (sStep === "name") {
+      const r = await post({ action: "cont", nume: name });
+      if (r && r.ok && r.exista) { sSet("pass", "Există un cont cu numele „" + r.nume + "”. Scrie parola lui."); $("#sPass").focus(); }
+      else if (r && r.ok) { sSet("new", "Nu există cont cu numele „" + name + "”. Creezi unul nou? Scrie codul echipei și apasă „Creează contul”."); $("#sCode").focus(); }
+      else err.textContent = sErrText(r);
+    } else if (sStep === "new") {
+      const r = await post({ action: "creeaza", nume: name, code: $("#sCode").value.trim(), vrea: APP });
+      if (r && r.ok) { sPending = sProf(r); $("#nPers").textContent = r.persoana; $("#nPass").textContent = r.parola; sSet("done"); }
+      else err.textContent = sErrText(r);
+    } else {
+      const r = await post({ action: "intra", nume: name, parola: $("#sPass").value.trim(), code: sStep === "upgrade" ? $("#sCode").value.trim() : "", vrea: APP });
+      if (r && r.ok) { sSet("name"); sEnter(sProf(r)); }
+      else if (r && r.error === "registru") { const cod = $("#sCode").value.trim(); sSet("upgrade", "Contul tău nu are încă acces la Registru. Scrie și codul registrului."); if (cod) $("#sErr").textContent = "Cod greșit."; }
+      else err.textContent = sErrText(r);
+    }
+  } catch(e) { err.textContent = "Fără internet acum. Pentru intrarea în cont ai nevoie de semnal."; }
+  b.disabled = false; b.textContent = sLabel();
 };
+["sName", "sPass", "sCode"].forEach(id => $("#" + id).addEventListener("keydown", e => { if (e.key === "Enter") $("#sGo").click(); }));
+function sEnter(p){ prof = p; LS.set("rc_prof", prof); sent.forEach(x => { if (!x.nr) x.err = null; }); saveSent(); show("new"); flush(); refreshStatus(); loadClienti(); }
+function meCard(){
+  return `<div class="card" id="meAsk" style="margin-bottom:14px"><h2 style="margin:0 0 12px;font-size:17px">${esc(prof.name)} · Persoana ${esc(prof.nr)}</h2>
+    <div class="f"><label for="pOld">Parola de acum</label><input id="pOld" type="password" inputmode="numeric" autocomplete="off"></div>
+    <div class="f"><label for="pNew">Parola nouă (4 până la 8 cifre)</label><input id="pNew" type="password" inputmode="numeric" autocomplete="off"></div>
+    <p class="hint small" id="pErr" style="color:var(--bad);margin:0 0 10px"></p>
+    <button class="btn" type="button" id="pGo">Schimbă parola</button>
+    <button class="btn ghost" type="button" id="meOut" style="margin-top:10px">Ieși din cont pe dispozitivul ăsta</button>
+    <button class="btn ghost" type="button" id="meNo" style="margin-top:10px">Închide</button></div>`;
+}
+function meWire(close, out){
+  $("#meNo").onclick = close;
+  $("#meOut").onclick = () => { close(); out(); };
+  $("#pGo").onclick = async () => {
+    const e = $("#pErr"), b = $("#pGo"); e.textContent = "";
+    if (!/^\d{4,8}$/.test($("#pNew").value.trim())) { e.textContent = sErrText({ error: "format" }); return; }
+    b.disabled = true;
+    try {
+      const r = await post({ action: "parola", cont: prof.nr, token: prof.token, veche: $("#pOld").value.trim(), noua: $("#pNew").value.trim() });
+      if (r && r.ok) { prof.token = r.token; LS.set(PROF_KEY, prof); close(); toast("Parola a fost schimbată. Pe celelalte telefoane intri cu cea nouă."); return; }
+      e.textContent = r && r.error === "cod" ? "Intră din nou în cont." : sErrText(r);
+    } catch(x) { e.textContent = "Fără internet acum."; }
+    b.disabled = false;
+  };
+}
+if (prof && !prof.token) { $("#sName").value = prof.name || ""; prof = null; } // trecerea de la codul comun la conturi
 $("#me").onclick = () => {
-  if (view === "meask") return;
-  const main = $("main"), old = $("#meAsk"); if (old) { old.remove(); return; }
-  main.insertAdjacentHTML("afterbegin", `<div class="confirm" id="meAsk"><span>Schimbi numele sau codul echipei pe telefonul ăsta? Reclamațiile rămân.</span><div class="acts"><button type="button" id="meNo">Nu</button><button type="button" class="go" id="meYes">Schimb</button></div></div>`);
-  $("#meNo").onclick = () => $("#meAsk").remove();
-  $("#meYes").onclick = () => { $("#meAsk").remove(); $("#sName").value = prof.name; $("#sCode").value = ""; prof = null; LS.set("rc_prof", null); show("new"); };
+  const old = $("#meAsk"); if (old) { old.remove(); return; }
+  $("main").insertAdjacentHTML("afterbegin", meCard()); window.scrollTo(0, 0);
+  meWire(() => { const c = $("#meAsk"); if (c) c.remove(); }, () => { $("#sName").value = ""; prof = null; LS.set("rc_prof", null); sSet("name"); show("new"); });
 };
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
 
