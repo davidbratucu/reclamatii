@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Reclamații Campack</title>
-<meta name="theme-color" content="#1F5F6B">
+<meta name="theme-color" content="#F2F2F4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -156,6 +156,55 @@ dl.kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
   .submit .in{max-width:1000px}
   .submit .btn{max-width:420px;margin-left:auto}
 }
+/* ---- v5 (dec. 2026): alb-negru. O singură culoare în afară de negru și gri: roșu, numai pe termen depășit și erori. ---- */
+:root{--bg:#F2F2F4;--surface:#fff;--sunk:#E3E3E6;--line:#E0E0E4;--fg:#000;--muted:#5C5C61;
+  --accent:#000;--accent-fg:#fff;--bar:#F2F2F4;--bar-fg:#000;--kraft:#5C5C61;--kraft-soft:#E3E3E6;--bar2:#B5B5BA;
+  --ok:#1C1C1E;--ok-soft:#E3E3E6;--warn:#5C5C61;--warn-soft:#E6E6EA;--bad:#B3261E;--bad-soft:#FBE9E7;--info-soft:#E3E3E6;
+  --f:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1C1C1E;--sunk:#2C2C2E;--line:#38383A;--fg:#fff;--muted:#A1A1A8;
+  --accent:#fff;--accent-fg:#000;--bar:#000;--bar-fg:#fff;--kraft:#A1A1A8;--kraft-soft:#2C2C2E;--bar2:#636366;
+  --ok:#E5E5EA;--ok-soft:#2C2C2E;--warn:#A1A1A8;--warn-soft:#2C2C2E;--bad:#FF6B60;--bad-soft:#3A1F1D;--info-soft:#2C2C2E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--surface:#1C1C1E;--sunk:#2C2C2E;--line:#38383A;--fg:#fff;--muted:#A1A1A8;
+  --accent:#fff;--accent-fg:#000;--bar:#000;--bar-fg:#fff;--kraft:#A1A1A8;--kraft-soft:#2C2C2E;--bar2:#636366;
+  --ok:#E5E5EA;--ok-soft:#2C2C2E;--warn:#A1A1A8;--warn-soft:#2C2C2E;--bad:#FF6B60;--bad-soft:#3A1F1D;--info-soft:#2C2C2E;color-scheme:dark}
+.bar{background:var(--bg);color:var(--fg);border-bottom:1px solid var(--line);padding-bottom:10px}
+.bar h1{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.eyebrow{font:500 12px var(--f);letter-spacing:.02em;text-transform:none;color:var(--muted);opacity:1}
+.me,.chipbtn{border-color:var(--line);background:var(--surface)}
+.tabs,.vtabs{background:var(--sunk);border-radius:10px;padding:2px;gap:0;margin:10px auto 0}
+.tabs button,.vtabs button{opacity:1;border:0;border-radius:8px;padding:9px 4px;font-size:14px;font-weight:500;color:var(--fg)}
+.tabs button[aria-pressed=true],.vtabs button[aria-pressed=true]{background:var(--surface);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.count,.nou{background:var(--fg);color:var(--bg)}
+.card,.row,.kpi,.k,.tbox,.schip,.quick button{border-color:transparent}
+.card{border-radius:12px}
+.f input,.f select,.f textarea,.chips span,.stari button{border-color:transparent;background:var(--bg)}
+.chips input:checked+span,.stari button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.searchrow input,.filters input,.filters select,.rezhead select,.fbtn{border-color:transparent;background:var(--sunk);color:var(--fg)}
+.btn{border-radius:14px}
+.btn.ghost{border-color:transparent;background:var(--sunk);color:var(--fg)}
+.seg{border:0;background:var(--sunk);padding:2px;border-radius:10px}
+.seg label+label span{border-left:0}
+.seg span{border-radius:8px;color:var(--fg);font-weight:500;min-height:42px}
+.seg input:checked+span{background:var(--surface);color:var(--fg);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.pill{background:none!important;color:var(--muted)!important;padding:0;font-weight:500;font-size:13px}
+.pill::before{display:none}
+.nr{font:500 13px var(--f);color:var(--muted)}
+.schip[aria-pressed=true]{background:var(--fg);color:var(--bg);box-shadow:none}
+.schip[aria-pressed=true] b{color:inherit}
+.sech,.sech.bad{margin:20px 16px 8px;font-size:13px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
+.sech:first-child{margin-top:6px}
+.r3 .hi,.tbl .hi{color:var(--fg)}
+.done .tick,.done .tick.wait{background:var(--fg);color:var(--bg)}
+.leg i.b,.vbar.b{background:var(--bar2)}
+/* mai mult aer în liste */
+.list{gap:10px}
+.row{padding:16px;gap:7px}
+.row .client{font-size:17px;font-weight:600}
+.prod{font-size:15px}
+.desc{line-height:1.45}
+.r3{margin-top:4px;gap:6px 14px}
+.item{padding:16px 0;gap:6px}
+.tbl td{padding:12px 10px}
 </style>
 </head>
 <body>
