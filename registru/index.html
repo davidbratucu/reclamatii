@@ -301,16 +301,25 @@ main>section{max-width:900px;margin-inline:auto}
   <div class="install" id="install" hidden></div>
   <section id="vSetup" hidden>
     <div id="cfgNote" class="note bad" hidden>Registrul nu e legat la tabelul Google (lipsește adresa din config.js).</div>
-    <div class="card">
+    <div class="card" id="sCard">
       <h2 style="margin:0 0 6px;font-size:18px">Registrul reclamațiilor</h2>
-      <p class="small" style="margin:0 0 14px">Pentru cei care rezolvă reclamațiile. Vezi toate reclamațiile din tabel și le poți schimba starea, departamentul, responsabilul, termenul și notele.</p>
+      <p class="small" style="margin:0 0 6px">Pentru cei care rezolvă reclamațiile.</p>
+      <p class="small" id="sIntro" style="margin:0 0 14px">Scrie-ți numele. Dacă ai deja cont, îți cerem parola. Dacă nu, îți facem unul acum.</p>
       <div class="f"><label for="sName">Numele tău</label><input id="sName" autocomplete="name" placeholder="ex. Camelia"></div>
       <div class="f"><label for="sDept">Departamentul tău <span class="small">(opțional; „Ale mele” le arată și pe ale departamentului)</span></label><select id="sDept"></select></div>
-      <div class="f"><label for="sCode">Codul registrului</label><input id="sCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="f" id="sPassF" hidden><label for="sPass">Parola ta</label><input id="sPass" type="password" inputmode="numeric" autocomplete="off"></div>
+      <div class="f" id="sCodeF" hidden><label for="sCode">Codul registrului</label><input id="sCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <p class="err" id="sErr"></p>
     </div>
+    <div class="card" id="sNewCard" hidden style="margin-top:12px">
+      <h2 style="margin:0 0 8px;font-size:18px">Cont creat</h2>
+      <p style="margin:0 0 10px">Ești <b id="nPers"></b>. Parola ta:</p>
+      <p id="nPass" style="font:700 36px var(--f);letter-spacing:.1em;margin:0 0 10px"></p>
+      <p class="hint small" style="margin:0">Ține-o minte. O ceri când intri de pe alt telefon sau calculator. O poți schimba oricând apăsând pe numele tău, sus.</p>
+    </div>
     <div style="height:12px"></div>
-    <button class="btn" id="sGo" type="button">Deschide registrul</button>
+    <button class="btn" id="sGo" type="button">Continuă</button>
+    <button class="btn ghost" id="sBack" type="button" hidden style="margin-top:10px">Alt nume</button>
   </section>
 
   <section id="vList" hidden>
@@ -387,7 +396,7 @@ function toast(m, ms){ const t = document.createElement("div"); t.className = "t
 async function post(body){
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
   try {
-    const r = await fetch(URL_API, { method: "POST", body: JSON.stringify(Object.assign({ code: prof && prof.code, user: prof && prof.name }, body)), signal: ctl.signal });
+    const r = await fetch(URL_API, { method: "POST", body: JSON.stringify(Object.assign(prof ? { cont: prof.nr, token: prof.token, user: prof.name } : {}, body)), signal: ctl.signal });
     if (!r.ok) throw new Error("HTTP " + r.status);
     return await r.json();
   } finally { clearTimeout(timer); }
@@ -442,7 +451,7 @@ async function load(quiet){
       $("#netNote").hidden = true;
       if (open) { const fresh = rows.find(x => x.id === open.id); if (fresh && !dirty()) { open.base = fresh; open.draft = pick(fresh); renderSheet(); } }
     } else if (r && r.error === "cod") {
-      prof = null; LS.set("rg_prof", null); show(); $("#sErr").textContent = "Codul registrului s-a schimbat. Cere-l pe cel nou.";
+      prof = null; LS.set("rg_prof", null); show(); $("#sErr").textContent = "Intră din nou în cont.";
     } else if (!quiet) toast("Tabelul n-a răspuns: " + ((r && r.error) || "eroare"));
   } catch(e) {
     const n = $("#netNote"); n.hidden = false;
@@ -827,7 +836,7 @@ async function save(){
       open.conflict = `<b>Între timp, altcineva a schimbat în tabel:</b> ${(res.campuri || []).map(k => `${LBL[k] || k} (acum ${esc(show1(k, acum[k]))})`).join("; ")}. <b>Ce ai scris tu e păstrat mai jos.</b> Apasă din nou „Salvează în tabel” ca să rămână varianta ta, sau „Renunță” ca să o iei pe a lui.`;
       renderSheet(); $("#sheetRoot .sh-body").scrollTop = 0; renderList(); return;
     }
-    if (res && res.error === "cod") { toast("Codul registrului s-a schimbat."); prof = null; LS.set("rg_prof", null); closeNow(); show(); return; }
+    if (res && res.error === "cod") { toast("Intră din nou în cont."); prof = null; LS.set("rg_prof", null); closeNow(); show(); return; }
     open.err = res && res.error === "inchidere" ? res.mesaj : "Nu s-a salvat: " + ((res && (res.mesaj || res.error)) || "eroare") + ". Ce ai scris e păstrat.";
     renderSheet();
   } catch(e) { open.err = "Fără semnal. Nu s-a salvat; ce ai scris e păstrat, încearcă din nou."; renderSheet(); }
@@ -840,27 +849,86 @@ document.addEventListener("keydown", e => {
 
 /* ---------------------------------------------------------- pornire */
 $("#sDept").innerHTML = `<option value="">— niciunul —</option>` + DEPT.map(d => `<option>${d}</option>`).join("");
+const PROF_KEY = "rg_prof";
+/* ---------- cont: nume + parolă (foaia „Conturi”) ---------- */
+const APP = "registru", INTRO = "Scrie-ți numele. Dacă ai deja cont, îți cerem parola. Dacă nu, îți facem unul acum.";
+let sStep = "name", sPending = null;
+const sLabel = () => ({ name: "Continuă", pass: "Intră", upgrade: "Intră", new: "Creează contul", done: "Am notat, intru" })[sStep];
+function sSet(step, msg){
+  sStep = step;
+  $("#sPassF").hidden = step !== "pass" && step !== "upgrade";
+  $("#sCodeF").hidden = step !== "new" && step !== "upgrade";
+  $("#sNewCard").hidden = step !== "done"; $("#sCard").hidden = step === "done";
+  $("#sBack").hidden = step === "name" || step === "done";
+  $("#sName").readOnly = step !== "name";
+  $("#sIntro").textContent = msg || INTRO;
+  $("#sGo").textContent = sLabel(); $("#sErr").textContent = "";
+  if (step === "name") { $("#sPass").value = ""; $("#sCode").value = ""; }
+}
+const sErrText = r => ({ cod: "Cod greșit. Verifică-l cu responsabilul.", parola: "Parolă greșită." + (r.ramase != null ? " Mai ai " + r.ramase + (r.ramase === 1 ? " încercare." : " încercări.") : ""),
+  blocat: "Prea multe încercări greșite. Mai încearcă peste 5 minute.", exista: "Există deja un cont cu numele ăsta. Apasă „Alt nume” și intră cu parola lui.",
+  plin: "Nu mai sunt conturi libere. Anunță-l pe cel care se ocupă de aplicație.", cont: "Nu există cont cu numele ăsta.", nume: "Scrie-ți numele.",
+  format: "Parola nouă trebuie să aibă între 4 și 8 cifre." })[r && r.error] || ("Tabelul n-a răspuns: " + ((r && r.error) || "eroare"));
+const sProf = r => ({ name: r.nume, nr: r.nr, token: r.token, dept: $("#sDept").value });
+$("#sBack").onclick = () => sSet("name");
 $("#sGo").onclick = async () => {
-  const name = $("#sName").value.trim(), code = $("#sCode").value.trim(), err = $("#sErr");
-  err.textContent = "";
-  if (!name || !code) { err.textContent = "Completează numele și codul."; return; }
-  if (!URL_API) { err.textContent = "Registrul nu e legat la tabel încă."; return; }
-  const b = $("#sGo"); b.disabled = true; b.textContent = "Se verifică…";
+  const err = $("#sErr"), b = $("#sGo"), name = $("#sName").value.trim(); err.textContent = "";
+  if (sStep === "done") { const p = sPending; sPending = null; sSet("name"); sEnter(p); return; }
+  if (name.length < 2) { err.textContent = "Scrie-ți numele."; return; }
+  if (!URL_API) { err.textContent = "Aplicația nu e legată la tabel încă."; return; }
+  b.disabled = true; b.textContent = "Se verifică…";
   try {
-    prof = { name, code, dept: $("#sDept").value };
-    const r = await post({ action: "lista" });
-    if (r && r.ok) { LS.set("rg_prof", prof); setRows(r.randuri); loadedAt = Date.now(); LS.set("rg_cache", { rows, at: loadedAt }); show(); }
-    else { prof = null; err.textContent = r && r.error === "cod" ? "Cod greșit. Codul registrului e altul decât cel al echipei." : "Tabelul n-a răspuns: " + ((r && r.error) || "eroare"); }
-  } catch(e) { prof = null; err.textContent = "Fără internet acum. Încearcă din nou când ai semnal."; }
-  b.disabled = false; b.textContent = "Deschide registrul";
+    if (sStep === "name") {
+      const r = await post({ action: "cont", nume: name });
+      if (r && r.ok && r.exista) { sSet("pass", "Există un cont cu numele „" + r.nume + "”. Scrie parola lui."); $("#sPass").focus(); }
+      else if (r && r.ok) { sSet("new", "Nu există cont cu numele „" + name + "”. Creezi unul nou? Scrie codul registrului și apasă „Creează contul”."); $("#sCode").focus(); }
+      else err.textContent = sErrText(r);
+    } else if (sStep === "new") {
+      const r = await post({ action: "creeaza", nume: name, code: $("#sCode").value.trim(), vrea: APP });
+      if (r && r.ok) { sPending = sProf(r); $("#nPers").textContent = r.persoana; $("#nPass").textContent = r.parola; sSet("done"); }
+      else err.textContent = sErrText(r);
+    } else {
+      const r = await post({ action: "intra", nume: name, parola: $("#sPass").value.trim(), code: sStep === "upgrade" ? $("#sCode").value.trim() : "", vrea: APP });
+      if (r && r.ok) { sSet("name"); sEnter(sProf(r)); }
+      else if (r && r.error === "registru") { const cod = $("#sCode").value.trim(); sSet("upgrade", "Contul tău nu are încă acces la Registru. Scrie și codul registrului."); if (cod) $("#sErr").textContent = "Cod greșit."; }
+      else err.textContent = sErrText(r);
+    }
+  } catch(e) { err.textContent = "Fără internet acum. Pentru intrarea în cont ai nevoie de semnal."; }
+  b.disabled = false; b.textContent = sLabel();
 };
+["sName", "sPass", "sCode"].forEach(id => $("#" + id).addEventListener("keydown", e => { if (e.key === "Enter") $("#sGo").click(); }));
+function sEnter(p){ prof = p; LS.set("rg_prof", prof); show(); load(); }
+function meCard(){
+  return `<div class="card" id="meAsk" style="margin-bottom:14px"><h2 style="margin:0 0 12px;font-size:17px">${esc(prof.name)} · Persoana ${esc(prof.nr)}</h2>
+    <div class="f"><label for="pOld">Parola de acum</label><input id="pOld" type="password" inputmode="numeric" autocomplete="off"></div>
+    <div class="f"><label for="pNew">Parola nouă (4 până la 8 cifre)</label><input id="pNew" type="password" inputmode="numeric" autocomplete="off"></div>
+    <p class="hint small" id="pErr" style="color:var(--bad);margin:0 0 10px"></p>
+    <button class="btn" type="button" id="pGo">Schimbă parola</button>
+    <button class="btn ghost" type="button" id="meOut" style="margin-top:10px">Ieși din cont pe dispozitivul ăsta</button>
+    <button class="btn ghost" type="button" id="meNo" style="margin-top:10px">Închide</button></div>`;
+}
+function meWire(close, out){
+  $("#meNo").onclick = close;
+  $("#meOut").onclick = () => { close(); out(); };
+  $("#pGo").onclick = async () => {
+    const e = $("#pErr"), b = $("#pGo"); e.textContent = "";
+    if (!/^\d{4,8}$/.test($("#pNew").value.trim())) { e.textContent = sErrText({ error: "format" }); return; }
+    b.disabled = true;
+    try {
+      const r = await post({ action: "parola", cont: prof.nr, token: prof.token, veche: $("#pOld").value.trim(), noua: $("#pNew").value.trim() });
+      if (r && r.ok) { prof.token = r.token; LS.set(PROF_KEY, prof); close(); toast("Parola a fost schimbată. Pe celelalte telefoane intri cu cea nouă."); return; }
+      e.textContent = r && r.error === "cod" ? "Intră din nou în cont." : sErrText(r);
+    } catch(x) { e.textContent = "Fără internet acum."; }
+    b.disabled = false;
+  };
+}
+if (prof && !prof.token) { $("#sName").value = prof.name || ""; prof = null; } // trecerea de la codul comun la conturi
 $("#me").onclick = () => {
   if (open) return;
+  if ($("#meAsk")) { $("#outAsk").innerHTML = ""; return; }
   view = "lista"; show();
-  $("#outAsk").innerHTML = `<div class="confirm" style="margin-bottom:10px"><span>Ieși din registru pe dispozitivul ăsta? (${esc(prof.name)}${prof.dept ? ", " + esc(prof.dept) : ""})</span><div class="acts"><button type="button" id="outNo">Nu</button><button type="button" class="go" id="outYes">Ieși</button></div></div>`;
-  $("#outNo").onclick = () => { $("#outAsk").innerHTML = ""; };
-  $("#outYes").onclick = () => { $("#outAsk").innerHTML = ""; $("#sName").value = prof.name; $("#sDept").value = prof.dept || ""; prof = null; LS.set("rg_prof", null); LS.set("rg_cache", null); setRows([]); loadedAt = 0; show(); };
-  window.scrollTo(0, 0);
+  $("#outAsk").innerHTML = meCard(); window.scrollTo(0, 0);
+  meWire(() => { $("#outAsk").innerHTML = ""; }, () => { $("#sName").value = ""; prof = null; LS.set("rg_prof", null); LS.set("rg_cache", null); setRows([]); loadedAt = 0; sSet("name"); show(); });
 };
 $("#reload").onclick = () => load();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - loadedAt > 30000) load(true); });
