@@ -1,5 +1,5 @@
 /**
- * Reclamații Campack (v4, decembrie 2026)
+ * Reclamații Campack (v5, decembrie 2026)
  *
  * Primește reclamațiile din aplicația de pe telefon și le scrie în foaia „Reclamatii”
  * a acestui Google Sheet; pozele merg într-un folder din Google Drive.
@@ -12,6 +12,11 @@
  * v4 adaugă coloane la capătul foii: departament, sursă (client / intern / recepție marfă),
  * furnizor și lot cu reclamația la furnizor, adresa și data de livrare cu pașii depozitului,
  * costul, termenul inițial (nu se mai pierde când se mută termenul) și jurnalul modificărilor.
+ *
+ * v5: fiecare om are un cont (foaia „Conturi”): 100 de locuri pregătite, „Persoana 1” … „Persoana 100”, fiecare cu parola ei.
+ * Cine își scrie numele prima dată primește următorul loc liber și parola lui; de pe alt telefon intră cu numele și parola.
+ * Codul echipei se cere doar la crearea contului; cine creează contul cu codul registrului primește și acces la Registru
+ * (coloana „Registru” = da; o poți scrie sau șterge și de mână). Parola uitată: o citești sau o schimbi în foaia „Conturi”.
  *
  * După ce lipești codul: ▶ Run „pregateste” o dată, apoi
  * Deploy → Manage deployments → ✏️ → Version: New version → Deploy (adresa rămâne aceeași).
@@ -63,15 +68,26 @@ function doPost(e) {
   const cod = String(d.code || "").trim().toLowerCase();
   const echipa = cod === CODUL_ECHIPEI.toLowerCase(), registru = cod === CODUL_REGISTRU.toLowerCase();
   try {
-    // ---- Registru: doar cu codul registrului
+    // ---- conturi: intrarea nu cere încă un cont
+    if (d.action === "cont") return raspuns(contExista(d.nume));
+    if (d.action === "creeaza") return raspuns(creeazaCont(d, echipa, registru));
+    if (d.action === "intra") return raspuns(intra(d, registru));
+    const cont = d.cont ? contCuToken(d.cont, d.token) : null;
+    if (!cont) {
+      // o reclamație rămasă în așteptare pe un telefon cu aplicația veche nu se pierde
+      if ((echipa || registru) && !d.action && !d.ping) return raspuns(adauga(d));
+      return raspuns({ ok: false, error: "cod" });
+    }
+    d.user = cont.nume; // numele vine din cont, nu din ce scrie telefonul
+    if (d.action === "parola") return raspuns(schimbaParola(cont, d));
+    // ---- Registru: doar conturile cu acces
     if (d.action === "lista" || d.action === "modifica" || d.action === "poza") {
-      if (!registru) return raspuns({ ok: false, error: "cod" });
+      if (!cont.registru) return raspuns({ ok: false, error: "cod" });
       if (d.action === "lista") return raspuns(lista());
       if (d.action === "poza") return raspuns(poza(d.url));
       return raspuns(modifica(d));
     }
     // ---- aplicația de trimitere
-    if (!echipa && !registru) return raspuns({ ok: false, error: "cod" });
     if (d.ping) return raspuns({ ok: true });
     if (d.action === "stare") return raspuns(stari(d.ids, d.user));
     if (d.action === "clienti") return raspuns(clienti());
@@ -81,7 +97,110 @@ function doPost(e) {
   }
 }
 
-function doGet() { return raspuns({ ok: true, app: "Reclamatii Campack", versiune: 4 }); }
+function doGet() { return raspuns({ ok: true, app: "Reclamatii Campack", versiune: 5 }); }
+
+/* ---------------------------------------------------------------- conturi */
+const FOAIE_CONTURI = "Conturi";
+const NR_CONTURI = 100;
+const COL_CONTURI = ["Nr", "Persoană", "Nume", "Parolă", "Registru", "Creat la", "Ultima intrare"];
+const INCERCARI = 5, BLOCAJ_SEC = 300;
+
+/** Foaia cu conturi: 100 de locuri, fiecare cu parola lui. Se poate rula de câte ori vrei; nu schimbă ce există. */
+function foaieConturi() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(FOAIE_CONTURI);
+  if (!sh) sh = ss.insertSheet(FOAIE_CONTURI);
+  if (sh.getLastRow() < NR_CONTURI + 1) {
+    incearcaC(function () { sh.getRange(1, 3, NR_CONTURI + 1, 2).setNumberFormat("@"); });
+    sh.getRange(1, 1, 1, COL_CONTURI.length).setValues([COL_CONTURI]);
+    const v = sh.getRange(2, 1, NR_CONTURI, 4).getValues();
+    for (let i = 0; i < NR_CONTURI; i++) {
+      if (!v[i][0]) { v[i][0] = i + 1; v[i][1] = "Persoana " + (i + 1); }
+      if (!String(v[i][3]).trim()) v[i][3] = String(1000 + Math.floor(Math.random() * 9000));
+    }
+    sh.getRange(2, 1, NR_CONTURI, 4).setValues(v);
+    incearcaC(function () { sh.getRange(1, 1, 1, COL_CONTURI.length).setFontWeight("bold"); sh.setFrozenRows(1); });
+  }
+  return sh;
+}
+function incearcaC(f) { try { f(); } catch (err) { console.log("sărit: " + err.message); } }
+function conturi(sh) {
+  return sh.getRange(2, 1, NR_CONTURI, 5).getValues().map(function (r, i) {
+    return { rand: i + 2, nr: Number(r[0]) || i + 1, persoana: String(r[1] || "Persoana " + (i + 1)), nume: String(r[2] || "").trim(),
+      parola: String(r[3] == null ? "" : r[3]).trim(), registru: ["da", "x", "1", "true", "yes"].indexOf(fara(r[4])) >= 0 };
+  });
+}
+function secret() {
+  const p = PropertiesService.getScriptProperties();
+  let x = p.getProperty("SECRET");
+  if (!x) { x = Utilities.getUuid() + Utilities.getUuid(); p.setProperty("SECRET", x); }
+  return x;
+}
+function jeton(c) {
+  const b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, secret() + "|" + c.nr + "|" + c.parola, Utilities.Charset.UTF_8);
+  return b.map(function (x) { return ((x + 256) % 256).toString(16).padStart(2, "0"); }).join("");
+}
+function contCuToken(nr, token) {
+  const c = conturi(foaieConturi()).filter(function (x) { return String(x.nr) === String(nr) && x.nume; })[0];
+  return c && token && jeton(c) === String(token) ? c : null;
+}
+function contDupaNume(lista, nume) {
+  const n = fara(nume);
+  return n ? lista.filter(function (x) { return fara(x.nume) === n; })[0] : null;
+}
+function contExista(nume) {
+  const c = contDupaNume(conturi(foaieConturi()), nume);
+  return { ok: true, exista: !!c, nume: c ? c.nume : t(nume, 60) };
+}
+function blocat(c) { return Number(CacheService.getScriptCache().get("gresit" + c.nr) || 0) >= INCERCARI; }
+function gresit(c) {
+  const k = "gresit" + c.nr, n = Number(CacheService.getScriptCache().get(k) || 0) + 1;
+  CacheService.getScriptCache().put(k, String(n), BLOCAJ_SEC);
+  return Math.max(0, INCERCARI - n);
+}
+function raspunsCont(c, extra) {
+  const o = { ok: true, nr: c.nr, persoana: c.persoana, nume: c.nume, registru: c.registru, token: jeton(c) };
+  if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+  return o;
+}
+function creeazaCont(d, echipa, registru) {
+  const nume = t(d.nume, 60);
+  if (nume.length < 2) return { ok: false, error: "nume" };
+  if (!(d.vrea === "registru" ? registru : (echipa || registru))) return { ok: false, error: "cod" };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const sh = foaieConturi(), toate = conturi(sh);
+    if (contDupaNume(toate, nume)) return { ok: false, error: "exista" };
+    const c = toate.filter(function (x) { return !x.nume; })[0];
+    if (!c) return { ok: false, error: "plin" };
+    if (!c.parola) c.parola = String(1000 + Math.floor(Math.random() * 9000));
+    c.nume = nume; c.registru = !!registru;
+    const acum = stampila(Session.getScriptTimeZone());
+    sh.getRange(c.rand, 3, 1, 5).setValues([[nume, c.parola, registru ? "da" : "", acum, acum]]);
+    return raspunsCont(c, { parola: c.parola });
+  } finally { lock.releaseLock(); }
+}
+function intra(d, registru) {
+  const sh = foaieConturi(), c = contDupaNume(conturi(sh), d.nume);
+  if (!c) return { ok: false, error: "cont" };
+  if (blocat(c)) return { ok: false, error: "blocat" };
+  if (!c.parola || String(d.parola == null ? "" : d.parola).trim() !== c.parola) return { ok: false, error: "parola", ramase: gresit(c) };
+  if (registru && !c.registru) { c.registru = true; sh.getRange(c.rand, 5).setValue("da"); }
+  if (d.vrea === "registru" && !c.registru) return { ok: false, error: "registru" };
+  CacheService.getScriptCache().remove("gresit" + c.nr);
+  sh.getRange(c.rand, 7).setValue(stampila(Session.getScriptTimeZone()));
+  return raspunsCont(c);
+}
+function schimbaParola(c, d) {
+  if (blocat(c)) return { ok: false, error: "blocat" };
+  if (String(d.veche == null ? "" : d.veche).trim() !== c.parola) return { ok: false, error: "parola", ramase: gresit(c) };
+  const noua = String(d.noua == null ? "" : d.noua).trim();
+  if (!/^\d{4,8}$/.test(noua)) return { ok: false, error: "format" };
+  foaieConturi().getRange(c.rand, 4).setValue(noua);
+  c.parola = noua;
+  return raspunsCont(c);
+}
 
 /* ---------------------------------------------------------------- trimitere */
 function adauga(d) {
@@ -435,6 +554,7 @@ function raspuns(o) {
 /** Rulează o dată din editor (▶ Run): permisiuni, coloanele noi, listele, filtrul, culorile. */
 function pregateste() {
   formatare(foaie());
+  foaieConturi();
   const it = DriveApp.getFoldersByName(FOLDER_POZE);
   if (!it.hasNext()) DriveApp.createFolder(FOLDER_POZE);
 }
